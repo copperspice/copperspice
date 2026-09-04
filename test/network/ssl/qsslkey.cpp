@@ -38,6 +38,25 @@ TEST_CASE("QSslKey traits", "[qsslkey]")
 #endif
 }
 
+TEST_CASE("QSslKey assign", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+     return;
+   }
+
+   QSslKey key_A;
+   QSslKey key_B;
+
+   key_B = key_A;
+
+   REQUIRE(key_A.isNull() == true);
+   REQUIRE(key_B.isNull() == true);
+
+   REQUIRE(key_A == key_B);
+#endif
+}
+
 TEST_CASE("QSslKey constructor", "[qsslkey]")
 {
 #ifdef QT_SSL
@@ -45,12 +64,66 @@ TEST_CASE("QSslKey constructor", "[qsslkey]")
      return;
    }
 
-   QSslKey key1;
+   QSslKey key;
 
-   REQUIRE(key1.isNull() == true);
-   REQUIRE(key1.length() < 0);
+   REQUIRE(key.isNull() == true);
+   REQUIRE(key.length() == -1);
 
-   QSslKey key2;
-   REQUIRE(key1 == key2);
+   //
+   key.clear();
+
+   REQUIRE(key.isNull() == true);
+#endif
+}
+
+TEST_CASE("QSslKey copy", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+     return;
+   }
+
+   QSslKey key_A;
+   QSslKey key_B(key_A);
+
+   REQUIRE(key_A.isNull() == true);
+   REQUIRE(key_B.isNull() == true);
+
+   REQUIRE(key_A == key_B);
+#endif
+}
+
+TEST_CASE("QSslKey data", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+     return;
+   }
+
+   //
+   const QByteArray data_A("INVALID PRIVATE KEY DATA");
+   QSslKey key_A(data_A, QSsl::Rsa, QSsl::Pem);
+
+   REQUIRE(key_A.isNull() == true);
+
+   //
+   const QByteArray data_B("INVALID DER DATA");
+   QSslKey key_B(data_B, QSsl::Rsa, QSsl::Pem);
+
+   REQUIRE(key_B.isNull() == true);
+#endif
+}
+
+TEST_CASE("QSslKey equality", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+     return;
+   }
+
+   QSslKey key_A;
+   QSslKey key_B;
+
+   REQUIRE(key_A == key_B);
 #endif
 }
