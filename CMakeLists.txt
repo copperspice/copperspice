@@ -268,7 +268,7 @@ else()
    message(STATUS "CsSignal was not found, bundled library will be used\n")
 endif()
 
-find_package(OpenSSL 1.0)
+find_package(OpenSSL 1.1)
 set_package_properties(OpenSSL PROPERTIES
    PURPOSE "Required for HTTPS support"
    DESCRIPTION "Support for SSL and TLS"
