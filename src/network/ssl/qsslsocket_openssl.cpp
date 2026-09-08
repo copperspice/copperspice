@@ -61,69 +61,7 @@ bool QSslSocketPrivate::s_libraryLoaded = false;
 bool QSslSocketPrivate::s_loadedCiphersAndCerts = false;
 bool QSslSocketPrivate::s_loadRootCertsOnDemand = false;
 
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L
 int QSslSocketBackendPrivate::s_indexForSSLExtraData = -1;
-#endif
-
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-
-class QOpenSslLocks
-{
- public:
-   QOpenSslLocks()
-   {
-      QRecursiveMutexLocker locker(&locksLocker);
-      int numLocks = q_CRYPTO_num_locks();
-
-      locks = new QRecursiveMutex *[numLocks];
-      std::fill(locks, locks + numLocks, nullptr);
-   }
-
-   ~QOpenSslLocks() {
-      QRecursiveMutexLocker locker(&locksLocker);
-
-      for (int i = 0; i < q_CRYPTO_num_locks(); ++i) {
-         delete locks[i];
-      }
-      delete[] locks;
-
-      QSslSocketPrivate::deinitialize();
-   }
-
-   QRecursiveMutex *lock(int num) {
-      QRecursiveMutexLocker locker(&locksLocker);
-      QRecursiveMutex *retval = locks[num];
-
-      if (retval == nullptr) {
-         retval = new QRecursiveMutex();
-         locks[num] = retval;
-      }
-
-      return retval;
-   }
-
-   QRecursiveMutex *globalLock() {
-      return &locksLocker;
-   }
-
-   QRecursiveMutex *initLock() {
-      return &initLocker;
-   }
-
- private:
-   QRecursiveMutex initLocker;
-   QRecursiveMutex locksLocker;
-
-   QRecursiveMutex **locks;
-};
-
-static QOpenSslLocks *openssl_locks()
-{
-   static QOpenSslLocks retval;
-   return &retval;
-}
-
-#endif
 
 QString QSslSocketBackendPrivate::getErrorsFromOpenSsl()
 {
@@ -142,27 +80,7 @@ QString QSslSocketBackendPrivate::getErrorsFromOpenSsl()
 
 extern "C" {
 
-// Multi-threading is taken care of by OpenSSL from 1.1.0.
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   static void locking_function(int mode, int lockNumber, const char *, int)
-   {
-      QRecursiveMutex *mutex = openssl_locks()->lock(lockNumber);
-
-      // Lock or unlock it
-      if (mode & CRYPTO_LOCK) {
-         mutex->lock();
-      } else {
-         mutex->unlock();
-      }
-   }
-
-   static unsigned long id_function()
-   {
-      return (quintptr)QThread::currentThreadId();
-   }
-#endif
-
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L && ! defined(OPENSSL_NO_PSK)
+#if ! defined(OPENSSL_NO_PSK)
    static unsigned int q_ssl_psk_client_callback(SSL *ssl, const char *hint,
          char *identity, unsigned int max_identity_len, unsigned char *psk, unsigned int max_psk_len)
    {
@@ -303,16 +221,11 @@ long QSslSocketBackendPrivate::setupOpenSslOptions(QSsl::SslProtocol protocol, Q
    } else if (protocol == QSsl::TlsV1_0_OrLater) {
       options = SSL_OP_ALL | SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3;
 
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L
-      // Choosing Tlsv1_1_OrLater or TlsV1_2_OrLater on OpenSSL < 1.0.1 will cause an
-      // error in QSslContext::fromConfiguration, meaning we will never get here.
-
    } else if (protocol == QSsl::TlsV1_1_OrLater) {
       options = SSL_OP_ALL | SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3 | SSL_OP_NO_TLSv1;
 
    } else if (protocol == QSsl::TlsV1_2_OrLater) {
       options = SSL_OP_ALL | SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3 | SSL_OP_NO_TLSv1 | SSL_OP_NO_TLSv1_1;
-#endif
 
    } else {
       options = SSL_OP_ALL;
@@ -431,14 +344,12 @@ bool QSslSocketBackendPrivate::initSslContext()
       q_SSL_set_accept_state(ssl);
    }
 
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L
    // Save a pointer to this object into the SSL structure.
    if (q_SSLeay() >= 0x10001000L) {
       q_SSL_set_ex_data(ssl, s_indexForSSLExtraData, this);
    }
-#endif
 
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L && !defined(OPENSSL_NO_PSK)
+#if ! defined(OPENSSL_NO_PSK)
    // Set the client callback for PSK
    if (q_SSLeay() >= 0x10001000L && mode == QSslSocket::SslClientMode) {
       q_SSL_set_psk_client_callback(ssl, &q_ssl_psk_client_callback);
@@ -460,11 +371,6 @@ void QSslSocketBackendPrivate::destroySslContext()
 
 void QSslSocketPrivate::deinitialize()
 {
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   q_CRYPTO_set_id_callback(nullptr);
-   q_CRYPTO_set_locking_callback(nullptr);
-   q_ERR_free_strings();
-#endif
 }
 
 bool QSslSocketPrivate::supportsSsl()
@@ -478,41 +384,16 @@ bool QSslSocketPrivate::ensureLibraryLoaded()
       return false;
    }
 
-   // Check if the library itself needs to be initialized.
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   QRecursiveMutexLocker locker(openssl_locks()->initLock());
-#endif
-
    if (!s_libraryLoaded) {
       s_libraryLoaded = true;
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-      // Initialize OpenSSL.
-      q_CRYPTO_set_id_callback(id_function);
-      q_CRYPTO_set_locking_callback(locking_function);
-
-      if (q_SSL_library_init() != 1) {
-         return false;
-      }
-
-      q_SSL_load_error_strings();
-      q_OpenSSL_add_all_algorithms();
-#else
       q_OPENSSL_init_crypto(0, nullptr);
       q_OPENSSL_init_ssl(0, nullptr);
-#endif
 
-#if OPENSSL_VERSION_NUMBER >= 0x10001000L && OPENSSL_VERSION_NUMBER < 0x10100000L
-      if (q_SSLeay() >= 0x10001000L) {
-         QSslSocketBackendPrivate::s_indexForSSLExtraData = q_SSL_get_ex_new_index(0L, nullptr, nullptr, nullptr, nullptr);
-      }
-
-#elif OPENSSL_VERSION_NUMBER >= 0x10100000L
       if (q_SSLeay() >= 0x10100000L) {
          QSslSocketBackendPrivate::s_indexForSSLExtraData =
                   q_CRYPTO_get_ex_new_index(CRYPTO_EX_INDEX_SSL, 0L, nullptr, nullptr, nullptr, nullptr);
       }
-#endif
 
       // Initialize OpenSSL's random seed.
       if (! q_RAND_status()) {
@@ -525,10 +406,6 @@ bool QSslSocketPrivate::ensureLibraryLoaded()
 
 void QSslSocketPrivate::ensureCiphersAndCertsLoaded()
 {
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   QRecursiveMutexLocker locker(openssl_locks()->initLock());
-#endif
-
    if (s_loadedCiphersAndCerts) {
       return;
    }
@@ -647,13 +524,7 @@ QString QSslSocketPrivate::sslLibraryBuildVersionString()
 
 void QSslSocketPrivate::resetDefaultCiphers()
 {
-   SSL_CTX *myCtx;
-
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   myCtx = q_SSL_CTX_new(q_SSLv23_client_method());
-#else
-   myCtx = q_SSL_CTX_new(q_TLS_client_method());
-#endif
+   SSL_CTX *myCtx = q_SSL_CTX_new(q_TLS_client_method());
 
    SSL *mySsl = q_SSL_new(myCtx);
 
@@ -1706,14 +1577,7 @@ QSslCipher QSslSocketBackendPrivate::sessionCipher() const
       return QSslCipher();
    }
 
-#if OPENSSL_VERSION_NUMBER >= 0x10000000L
-   // FIXME This is fairly evil, but needed to keep source level compatibility
-   // with the OpenSSL 0.9.x implementation at maximum -- some other functions
-   // don't take a const SSL_CIPHER* when they should
    SSL_CIPHER *sessionCipher = const_cast<SSL_CIPHER *>(q_SSL_get_current_cipher(ssl));
-#else
-   SSL_CIPHER *sessionCipher = q_SSL_get_current_cipher(ssl);
-#endif
 
    return sessionCipher ? QSslCipher_from_SSL_CIPHER(sessionCipher) : QSslCipher();
 }
@@ -1754,13 +1618,7 @@ void QSslSocketBackendPrivate::continueHandshake()
       plainSocket->setReadBufferSize(readBufferMaxSize);
    }
 
-// The q_SSL_session_reused() function _should_ be available in 1.0.2 too,
-// however, I've found 1.0.2u does not have it
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   if (q_SSL_ctrl((ssl), SSL_CTRL_GET_SESSION_REUSED, 0, nullptr)) {
-#else
    if (q_SSL_session_reused(ssl)) {
-#endif
       configuration.peerSessionShared = true;
    }
 
@@ -1818,8 +1676,8 @@ void QSslSocketBackendPrivate::continueHandshake()
          }
       }
    }
-#if OPENSSL_VERSION_NUMBER >= 0x1000100fL && !defined(OPENSSL_NO_NEXTPROTONEG)
 
+#if ! defined(OPENSSL_NO_NEXTPROTONEG)
    configuration.nextProtocolNegotiationStatus = sslContextPointer->npnContext().status;
    if (sslContextPointer->npnContext().status == QSslConfiguration::NextProtocolNegotiationUnsupported) {
       // we could not agree -> be conservative and use HTTP/1.1
@@ -1911,11 +1769,7 @@ QList<QSslError> QSslSocketBackendPrivate::verify(const QList<QSslCertificate> &
    STACK_OF(X509) *intermediates = nullptr;
 
    if (certificateChain.length() > 1) {
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-      intermediates = (STACK_OF(X509) *) q_sk_new_null();
-#else
       intermediates = (STACK_OF(X509) *) q_OPENSSL_sk_new_null();
-#endif
 
       if (!intermediates) {
          q_X509_STORE_free(certStore);
@@ -1930,14 +1784,7 @@ QList<QSslError> QSslSocketBackendPrivate::verify(const QList<QSslCertificate> &
             continue;
          }
 
-#if OPENSSL_VERSION_NUMBER >= 0x10000000L && OPENSSL_VERSION_NUMBER < 0x10100000L
-         q_sk_push( (_STACK *)intermediates, reinterpret_cast<X509 *>(cert.handle()));
-#elif OPENSSL_VERSION_NUMBER >= 0x10100000L
          q_OPENSSL_sk_push( (_STACK *)intermediates, reinterpret_cast<X509 *>(cert.handle()));
-#else
-         q_sk_push( (STACK *)intermediates, reinterpret_cast<char *>(cert.handle()));
-#endif
-
       }
    }
 
@@ -1962,14 +1809,7 @@ QList<QSslError> QSslSocketBackendPrivate::verify(const QList<QSslCertificate> &
    (void) q_X509_verify_cert(storeContext);
 
    q_X509_STORE_CTX_free(storeContext);
-
-#if OPENSSL_VERSION_NUMBER >= 0x10000000L && OPENSSL_VERSION_NUMBER < 0x10100000L
-   q_sk_free( (_STACK *) intermediates);
-#elif OPENSSL_VERSION_NUMBER >= 0x10100000L
    q_OPENSSL_sk_free( (_STACK *) intermediates);
-#else
-   q_sk_free( (STACK *) intermediates);
-#endif
 
    // Now process the errors
    const QList<QPair<int, int> > errorList = _q_sslErrorList()->errors;
@@ -2054,12 +1894,7 @@ bool QSslSocketBackendPrivate::importPkcs12(QIODevice *device, QSslKey *key, QSs
    if (! key->d->fromEVP_PKEY(pkey)) {
       qWarning("QSslSocketBackend::importPkcs12() Unable to convert private key");
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-      q_sk_pop_free(reinterpret_cast<STACK *>(ca), reinterpret_cast<void(*)(void *)>(q_sk_free));
-#else
       q_OPENSSL_sk_pop_free(reinterpret_cast<STACK *>(ca), reinterpret_cast<void(*)(void *)>(q_OPENSSL_sk_free));
-#endif
-
       q_X509_free(x509);
       q_EVP_PKEY_free(pkey);
       q_PKCS12_free(p12);
@@ -2075,11 +1910,7 @@ bool QSslSocketBackendPrivate::importPkcs12(QIODevice *device, QSslKey *key, QSs
    }
 
    // Clean up
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-   q_sk_pop_free(reinterpret_cast<STACK *>(ca), reinterpret_cast<void(*)(void *)>(q_sk_free));
-#else
    q_OPENSSL_sk_pop_free(reinterpret_cast<STACK *>(ca), reinterpret_cast<void(*)(void *)>(q_OPENSSL_sk_free));
-#endif
 
    q_X509_free(x509);
    q_EVP_PKEY_free(pkey);
