@@ -107,9 +107,8 @@ bool QSslKeyPrivate::fromEVP_PKEY(EVP_PKEY *pkey)
 #endif
 
    else {
-      // Unknown key type. This could be handled as opaque, but then
-      // we'd eventually leak memory since we wouldn't be able to free
-      // the underlying EVP_PKEY structure. For now, we won't support this.
+      // Unknown key type
+
    }
 
    return false;
@@ -230,7 +229,6 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 
       } else {
          if (! q_PEM_write_bio_DSAPrivateKey(bio, dsa,
-                  // ### the cipher should be selectable in the API:
                   passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
                   const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
 
@@ -247,7 +245,6 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 
       } else {
          if (! q_PEM_write_bio_ECPrivateKey(bio, ec,
-                  // ### the cipher should be selectable in the API:
                   passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
                   const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
 

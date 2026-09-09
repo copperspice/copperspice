@@ -53,7 +53,7 @@
 
 #include <ctype.h>
 
-// Returns a human readable representation of the first \a len characters in \a data.
+// Returns a human readable representation of the first len characters in data
 static QByteArray qt_prettyDebug(const char *data, int len, int maxSize)
 {
    if (! data) {

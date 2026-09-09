@@ -33,7 +33,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 
-// Almost always the same. If not, specify in qplatformdefs.h.
+// Almost always the same. If not, specify in qplatformdefs.h
 #if !defined(QT_SOCKOPTLEN_T)
 # define QT_SOCKOPTLEN_T QT_SOCKLEN_T
 #endif

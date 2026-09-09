@@ -444,11 +444,9 @@ static inline QAbstractSocket::SocketType qt_socket_getType(qintptr socketDescri
    return QAbstractSocket::UnknownSocketType;
 }
 
-// MS Transport Provider IOCTL to control
-// reporting PORT_UNREACHABLE messages
-// on UDP sockets via recv/WSARecv/etc.
-// Path TRUE in input buffer to enable (default if supported),
-// FALSE to disable.
+// MS Transport Provider IOCTL to control reporting PORT_UNREACHABLE messages on UDP sockets via recv/WSARecv/etc
+// Path TRUE in input buffer to enable (default if supported), FALSE to disable
+
 #ifndef SIO_UDP_CONNRESET
 #  ifndef IOC_VENDOR
 #    define IOC_VENDOR 0x18000000

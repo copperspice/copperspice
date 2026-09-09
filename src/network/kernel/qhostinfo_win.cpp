@@ -34,8 +34,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
-// Older SDKs do not include the addrinfo struct declaration, so we
-// include a copy of it here.
+// Older SDKs do not include the addrinfo struct declaration, so we include a copy of it here
 struct qt_addrinfo {
    int ai_flags;
    int ai_family;

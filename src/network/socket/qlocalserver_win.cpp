@@ -34,12 +34,11 @@
 #include <aclapi.h>
 #include <sddl.h>
 
-// The buffer size need to be 0 otherwise data could be
-// lost if the socket that has written data closes the connection
-// before it is read.  Pipewriter is used for write buffering.
+// The buffer size needs to be 0 otherwise data could be lost if the socket which has written data closes the
+// connection before it is read. Pipewriter is used for write buffering.
 #define BUFSIZE 0
 
-// ###: This should be a property. Should replace the insane 50 on unix as well.
+// ###: This should be a property, replace the 50 on unix as well
 #define SYSTEM_MAX_PENDING_SOCKETS 8
 
 bool QLocalServerPrivate::addListener()

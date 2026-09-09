@@ -1358,7 +1358,7 @@ bool QSslSocketBackendPrivate::startHandshake()
 }
 
 
-// PKCS12 helpers.
+// PKCS12 helpers
 static QAsn1Element wrap(quint8 type, const QAsn1Element &child)
 {
    QByteArray value;
@@ -1376,7 +1376,7 @@ static QAsn1Element _q_PKCS7_data(const QByteArray &data)
    return QAsn1Element::fromVector(items);
 }
 
-// PKCS #12 key derivation.
+// PKCS #12 key derivation
 // http://www.drh-consultancy.demon.co.uk/test.txt
 static QByteArray _q_PKCS12_keygen(char id, const QByteArray &salt, const QString &passPhrase, int n, int r)
 {

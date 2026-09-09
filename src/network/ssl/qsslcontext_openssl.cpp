@@ -116,7 +116,7 @@ init_context:
       case QSsl::SecureProtocols:
 
       // SSLv2 and SSLv3 will be disabled by SSL options
-      // But we need q_SSLv23_server_method() otherwise AnyProtocol will be unable to connect on Win32.
+      // But we need q_SSLv23_server_method() otherwise AnyProtocol will be unable to connect on Win32
       case QSsl::TlsV1SslV3:
 
       // SSLv2 will will be disabled by SSL options
@@ -149,8 +149,7 @@ init_context:
    }
 
    if (! sslContext->ctx) {
-      // After stopping Flash 10 the SSL library looses its ciphers. Try re-adding them
-      // by re-initializing the library.
+      // After stopping Flash 10 the SSL library loses its ciphers. Try re-adding them by re-initializing the library
       if (!reinitialized) {
          reinitialized = true;
 
@@ -166,17 +165,17 @@ init_context:
       return sslContext;
    }
 
-   // Enable bug workarounds.
+   // workaround
    long options = QSslSocketBackendPrivate::setupOpenSslOptions(configuration.protocol(), configuration.d->sslOptions);
    q_SSL_CTX_set_options(sslContext->ctx, options);
 
-   // Tell OpenSSL to release memory early
+   // ask OpenSSL to release memory early
    // http://www.openssl.org/docs/ssl/SSL_CTX_set_mode.html
    if (q_SSLeay() >= 0x10000000L) {
       q_SSL_CTX_set_mode(sslContext->ctx, SSL_MODE_RELEASE_BUFFERS);
    }
 
-   // Initialize ciphers
+   // initialize ciphers
    QByteArray cipherString;
    bool first = true;
    QList<QSslCipher> ciphers = sslContext->sslConfiguration.ciphers();
@@ -232,7 +231,7 @@ init_context:
    }
 
    if (!sslContext->sslConfiguration.localCertificate().isNull()) {
-      // Require a private key as well.
+      // Require a private key as well
       if (sslContext->sslConfiguration.privateKey().isNull()) {
          sslContext->errorStr = QSslSocket::tr("Cannot provide a certificate with no key, %1").formatArg(QSslSocketBackendPrivate::getErrorsFromOpenSsl());
          sslContext->errorCode = QSslError::UnspecifiedError;
@@ -281,7 +280,7 @@ init_context:
          sslContext->pkey = nullptr;    // do not free the private key, it belongs to QSslKey
       }
 
-      // Check if the certificate matches the private key.
+      // Check if the certificate matches the private key
       if (! q_SSL_CTX_check_private_key(sslContext->ctx)) {
          sslContext->errorStr = QSslSocket::tr("Private key does not certify public key, %1")
                .formatArg(QSslSocketBackendPrivate::getErrorsFromOpenSsl());
@@ -303,14 +302,14 @@ init_context:
       }
    }
 
-   // Initialize peer verification.
+   // Initialize peer verification
    if (sslContext->sslConfiguration.peerVerifyMode() == QSslSocket::VerifyNone) {
       q_SSL_CTX_set_verify(sslContext->ctx, SSL_VERIFY_NONE, nullptr);
    } else {
       q_SSL_CTX_set_verify(sslContext->ctx, SSL_VERIFY_PEER, q_X509Callback);
    }
 
-   // Set verification depth.
+   // Set verification depth
    if (sslContext->sslConfiguration.peerVerifyDepth() != 0) {
       q_SSL_CTX_set_verify_depth(sslContext->ctx, sslContext->sslConfiguration.peerVerifyDepth());
    }
@@ -418,8 +417,7 @@ SSL *QSslContext::createSsl()
 
    if (!session && !sessionASN1().isEmpty() && !sslConfiguration.testSslOption(QSsl::SslOptionDisableSessionPersistence)) {
       const unsigned char *data = reinterpret_cast<const unsigned char *>(m_sessionASN1.constData());
-      session = q_d2i_SSL_SESSION(nullptr, &data, m_sessionASN1.size());   // refcount is 1 already, set
-      // by function above
+      session = q_d2i_SSL_SESSION(nullptr, &data, m_sessionASN1.size());
    }
 
    if (session) {

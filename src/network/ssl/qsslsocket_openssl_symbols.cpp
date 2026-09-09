@@ -195,7 +195,7 @@ DEFINEFUNC7(int, PEM_write_bio_ECPrivateKey, BIO *a, a, EC_KEY *b, b, const EVP_
       int e, e, pem_password_cb *f, f, void *g, g, return 0, return)
 #endif
 
-#endif
+#endif   // SSLEAY_MACROS
 DEFINEFUNC4(DSA *, PEM_read_bio_DSA_PUBKEY, BIO *a, a, DSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 DEFINEFUNC4(RSA *, PEM_read_bio_RSA_PUBKEY, BIO *a, a, RSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 
@@ -419,7 +419,7 @@ DEFINEFUNC2(size_t, EC_get_builtin_curves, EC_builtin_curve *r, r, size_t nitems
 
 DEFINEFUNC(int, EC_curve_nist2nid, const char *name, name, return 0, return)
 
-#endif      // OPENSSL_NO_EC
+#endif   // OPENSSL_NO_EC
 
 DEFINEFUNC5(int, PKCS12_parse, PKCS12 *p12, p12, const char *pass, pass, EVP_PKEY **pkey, pkey,
       X509 **cert, cert, STACK_OF(X509) **ca, ca, return 1, return)
@@ -854,7 +854,7 @@ bool q_resolveOpenSslSymbols()
    RESOLVEFUNC(PEM_write_bio_ECPrivateKey)
 #endif
 
-#endif      // SSLEAY_MACROS
+#endif   // SSLEAY_MACROS
 
    RESOLVEFUNC(PEM_read_bio_DSA_PUBKEY)
    RESOLVEFUNC(PEM_read_bio_RSA_PUBKEY)
@@ -1056,7 +1056,7 @@ bool q_resolveOpenSslSymbols()
       RESOLVEFUNC(EC_curve_nist2nid)
    }
 
-#endif      // OPENSSL_NO_EC
+#endif   // OPENSSL_NO_EC
 
    RESOLVEFUNC(PKCS12_parse)
    RESOLVEFUNC(d2i_PKCS12_bio)
@@ -1082,10 +1082,6 @@ bool q_resolveOpenSslSymbols()
 }
 #endif
 
-//==============================================================================
-// contributed by Jay Case of Sarvega, Inc.; http://sarvega.com/
-// Based on X509_cmp_time() for intitial buffer hacking.
-//==============================================================================
 QDateTime q_getTimeFromASN1(const ASN1_TIME *aTime)
 {
    size_t lTimeLength = aTime->length;

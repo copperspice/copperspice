@@ -128,10 +128,9 @@
       }   \
       funcret _q_ ## func(a, b, c, d, e, f, g, h, i); \
    }
-// **************** Shared declarations ******************
 
-#else // !defined QT_LINKED_OPENSSL
 
+#else // ! defined QT_LINKED_OPENSSL
 // **************** Static declarations ******************
 
 // ret func(arg)
@@ -166,9 +165,8 @@
 #  define DEFINEFUNC9(ret, func, arg1, a, arg2, b, arg3, c, arg4, d, arg5, e, arg6, f, arg7, g, arg8, h, arg9, i, err, funcret) \
    ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) { funcret func(a, b, c, d, e, f, g, h, i); }
 
-// **************** Static declarations ******************
 
-#endif // !defined QT_LINKED_OPENSSL
+#endif // ! defined QT_LINKED_OPENSSL
 
 bool q_resolveOpenSslSymbols();
 long q_ASN1_INTEGER_get(ASN1_INTEGER *a);
@@ -239,9 +237,7 @@ int q_OBJ_obj2txt(char *buf, int buf_len, ASN1_OBJECT *obj, int no_name);
 int q_OBJ_obj2nid(const ASN1_OBJECT *a);
 
 #ifdef SSLEAY_MACROS
-// ### verify
 void *q_PEM_ASN1_read_bio(d2i_of_void *a, const char *b, BIO *c, void **d, pem_password_cb *e, void *f);
-// ### ditto for write
 #else
 DSA *q_PEM_read_bio_DSAPrivateKey(BIO *a, DSA **b, pem_password_cb *c, void *d);
 RSA *q_PEM_read_bio_RSAPrivateKey(BIO *a, RSA **b, pem_password_cb *c, void *d);
@@ -342,15 +338,15 @@ void *q_SSL_get_ex_data(const SSL *ssl, int idx);
 #ifndef OPENSSL_NO_PSK
 typedef unsigned int (*q_psk_client_callback_t)(SSL *ssl, const char *hint, char *identity, unsigned int max_identity_len, unsigned char *psk, unsigned int max_psk_len);
 void q_SSL_set_psk_client_callback(SSL *ssl, q_psk_client_callback_t callback);
-#endif // OPENSSL_NO_PSK
+#endif
 
 #ifndef OPENSSL_NO_SSL2
 const SSL_METHOD *q_SSLv2_client_method();
-#endif // OPENSSL_NO_SSL2
+#endif
 
 #ifndef OPENSSL_NO_SSL3_METHOD
 const SSL_METHOD *q_SSLv3_client_method();
-#endif // OPENSSL_NO_SSL3_METHOD
+#endif
 
 const SSL_METHOD *q_TLS_client_method();
 const SSL_METHOD *q_SSLv23_client_method();
@@ -444,7 +440,7 @@ void q_EC_KEY_free(EC_KEY *ecdh);
 size_t q_EC_get_builtin_curves(EC_builtin_curve *r, size_t nitems);
 
 int q_EC_curve_nist2nid(const char *name);
-#endif // OPENSSL_NO_EC
+#endif
 
 // PKCS#12 support
 int q_PKCS12_parse(PKCS12 *p12, const char *pass, EVP_PKEY **pkey, X509 **cert, STACK_OF(X509) **ca);
@@ -514,7 +510,7 @@ void q_SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data, 
 
 #endif
 
-// Helper function
+//
 class QDateTime;
 QDateTime q_getTimeFromASN1(const ASN1_TIME *aTime);
 

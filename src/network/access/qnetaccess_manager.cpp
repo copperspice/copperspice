@@ -599,8 +599,8 @@ QNetworkReply *QNetworkAccessManager::createRequest(QNetworkAccessManager::Opera
 QStringList QNetworkAccessManager::supportedSchemes() const
 {
    QStringList schemes;
-   QNetworkAccessManager *self = const_cast<QNetworkAccessManager *>(this); // We know we call a const slot
 
+   QNetworkAccessManager *self = const_cast<QNetworkAccessManager *>(this);
    QMetaObject::invokeMethod(self, "supportedSchemesImplementation", Qt::DirectConnection,
                              Q_RETURN_ARG(QStringList, schemes));
 
@@ -613,8 +613,6 @@ QStringList QNetworkAccessManager::supportedSchemesImplementation() const
    Q_D(const QNetworkAccessManager);
 
    QStringList schemes = d->backendSupportedSchemes();
-
-   // Those ones don't exist in backends
    schemes << "http";
 
 #ifdef QT_SSL

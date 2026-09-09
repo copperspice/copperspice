@@ -290,7 +290,7 @@ QSslKey QSslCertificate::publicKey() const
    return key;
 }
 
-// Convert unknown extensions to a QVariant.
+// Convert unknown extensions to a QVariant
 static QVariant x509UnknownExtensionToValue(X509_EXTENSION *ext)
 {
    // Get the extension specific method object if available
