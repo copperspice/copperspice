@@ -38,8 +38,8 @@
    typedef ret (*_q_PTR_ ## func)(arg);                  \
    static _q_PTR_ ## func _q_ ## func = nullptr;         \
    ret q_ ## func(arg) {                                 \
-      if (!_q_ ## func) {                                \
-         qWarning("QSslSocket() Unable to call unresolved function "#func);  \
+      if ( _q_ ## func == nullptr ) {                    \
+         qWarning("QSslSocket() (1) Unable to call unresolved function "#func);  \
          err;                                            \
       }                                                  \
       funcret _q_ ## func(a);                            \
@@ -50,8 +50,8 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2);           \
    static _q_PTR_ ## func _q_ ## func = nullptr;         \
    ret q_ ## func(arg1, arg2) {                          \
-      if (!_q_ ## func) {                                \
-         qWarning("QSslSocket() Unable to call unresolved function "#func);  \
+      if ( _q_ ## func == nullptr ) {                    \
+         qWarning("QSslSocket() (2) Unable to call unresolved function "#func); \
          err;                                            \
       }                                                  \
       funcret _q_ ## func(a, b);                         \
@@ -62,8 +62,8 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3);     \
    static _q_PTR_ ## func _q_ ## func = nullptr;         \
    ret q_ ## func(arg1, arg2, arg3) {                    \
-      if (!_q_ ## func) {                                \
-         qWarning("QSslSocket() Unable to call unresolved function "#func); \
+      if ( _q_ ## func == nullptr ) {                    \
+         qWarning("QSslSocket() (3) Unable to call unresolved function "#func); \
          err;                                            \
       }                                                  \
       funcret _q_ ## func(a, b, c);                      \
@@ -74,7 +74,7 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4);  \
    static _q_PTR_ ## func _q_ ## func = nullptr;            \
    ret q_ ## func(arg1, arg2, arg3, arg4) {                 \
-      if (!_q_ ## func) {                                   \
+      if ( _q_ ## func == nullptr ) {                       \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err;                                               \
       }                                                     \
@@ -86,7 +86,7 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5);         \
    static _q_PTR_ ## func _q_ ## func = nullptr;                                 \
    ret q_ ## func(arg1, arg2, arg3, arg4, arg5) { \
-      if (!_q_ ## func) { \
+      if ( _q_ ## func == nullptr ) {                                    \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
       } \
@@ -98,7 +98,7 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6);   \
    static _q_PTR_ ## func _q_ ## func = nullptr;                                 \
    ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6) { \
-      if (!_q_ ## func) { \
+      if ( _q_ ## func == nullptr ) {                                    \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
       } \
@@ -110,8 +110,8 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6, arg7);   \
    static _q_PTR_ ## func _q_ ## func = nullptr;                                       \
    ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7) { \
-      if (!_q_ ## func) { \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
+      if ( _q_ ## func == nullptr ) {                                        \
          err; \
       } \
       funcret _q_ ## func(a, b, c, d, e, f, g); \
@@ -122,7 +122,7 @@
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);   \
    static _q_PTR_ ## func _q_ ## func = nullptr;                                                   \
    ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) { \
-      if (_q_ ## func) { \
+      if ( _q_ ## func == nullptr ) {                                       \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
       }   \
