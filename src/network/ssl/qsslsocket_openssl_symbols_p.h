@@ -173,6 +173,9 @@ long q_ASN1_INTEGER_get(ASN1_INTEGER *a);
 unsigned char *q_ASN1_STRING_data(ASN1_STRING *a);
 int q_ASN1_STRING_length(ASN1_STRING *a);
 int q_ASN1_STRING_to_UTF8(unsigned char **a, ASN1_STRING *b);
+int q_ASN1_STRING_type(ASN1_STRING *a);
+const unsigned char *q_ASN1_STRING_get0_data(const ASN1_STRING *a);
+
 long q_BIO_ctrl(BIO *a, int b, long c, void *d);
 int q_BIO_free(BIO *a);
 BIO *q_BIO_new(BIO_METHOD *a);
