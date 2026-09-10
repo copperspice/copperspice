@@ -515,6 +515,6 @@ void q_SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data, 
 
 //
 class QDateTime;
-QDateTime q_getTimeFromASN1(const ASN1_TIME *aTime);
+QDateTime q_getTimeFromASN1(ASN1_TIME *aTime);
 
 #endif

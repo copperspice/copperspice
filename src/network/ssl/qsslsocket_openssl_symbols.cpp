@@ -1089,99 +1089,119 @@ bool q_resolveOpenSslSymbols()
 }
 #endif
 
-QDateTime q_getTimeFromASN1(const ASN1_TIME *aTime)
+QDateTime q_getTimeFromASN1(ASN1_TIME *aTime)
 {
-   size_t lTimeLength = aTime->length;
-   char *pString = (char *) aTime->data;
+   int aTimeLength = q_ASN1_STRING_length(aTime);
+   int aTimeType   = q_ASN1_STRING_type(aTime);
 
-   if (aTime->type == V_ASN1_UTCTIME) {
+   const char *ptrString = (const char *)q_ASN1_STRING_get0_data(aTime);
 
-      char lBuffer[24];
-      char *pBuffer = lBuffer;
+   if (aTimeType == V_ASN1_UTCTIME) {
 
-      if ((lTimeLength < 11) || (lTimeLength > 17)) {
+      char buffer[24];
+      char *ptrBuffer = buffer;
+
+      if ((aTimeLength < 11) || (aTimeLength > 17)) {
          return QDateTime();
       }
 
-      memcpy(pBuffer, pString, 10);
-      pBuffer += 10;
-      pString += 10;
+      memcpy(ptrBuffer, ptrString, 10);
+      ptrBuffer += 10;
+      ptrString += 10;
 
-      if ((*pString == 'Z') || (*pString == '-') || (*pString == '+')) {
-         *pBuffer++ = '0';
-         *pBuffer++ = '0';
+      if ((*ptrString == 'Z') || (*ptrString == '-') || (*ptrString == '+')) {
+         *ptrBuffer = '0';
+         ++ptrBuffer;
+
+         *ptrBuffer = '0';
+         ++ptrBuffer;
+
       } else {
-         *pBuffer++ = *pString++;
-         *pBuffer++ = *pString++;
-         // Skip any fractional seconds...
-         if (*pString == '.') {
-            pString++;
-            while ((*pString >= '0') && (*pString <= '9')) {
-               pString++;
+         *ptrBuffer = *ptrString;
+         ++ptrBuffer;
+         ++ptrString;
+
+         *ptrBuffer = *ptrString;
+         ++ptrBuffer;
+         ++ptrString;
+
+         // Skip any fractional seconds
+         if (*ptrString == '.') {
+            ++ptrString;
+
+            while ((*ptrString >= '0') && (*ptrString <= '9')) {
+               ptrString++;
             }
          }
       }
 
-      *pBuffer++ = 'Z';
-      *pBuffer++ = '\0';
+      *ptrBuffer = 'Z';
+      ++ptrBuffer;
 
-      time_t lSecondsFromUCT;
-      if (*pString == 'Z') {
-         lSecondsFromUCT = 0;
+      *ptrBuffer = '\0';
+      ++ptrBuffer;
+
+      time_t secondsFromUCT;
+
+      if (*ptrString == 'Z') {
+         secondsFromUCT = 0;
+
       } else {
-         if ((*pString != '+') && (*pString != '-')) {
+         if ((*ptrString != '+') && (*ptrString != '-')) {
             return QDateTime();
          }
 
-         lSecondsFromUCT = ((pString[1] - '0') * 10 + (pString[2] - '0')) * 60;
-         lSecondsFromUCT += (pString[3] - '0') * 10 + (pString[4] - '0');
-         lSecondsFromUCT *= 60;
-         if (*pString == '-') {
-            lSecondsFromUCT = -lSecondsFromUCT;
+         secondsFromUCT = ((ptrString[1] - '0') * 10 + (ptrString[2] - '0')) * 60;
+         secondsFromUCT += (ptrString[3] - '0') * 10 + (ptrString[4] - '0');
+         secondsFromUCT *= 60;
+
+         if (*ptrString == '-') {
+            secondsFromUCT = -secondsFromUCT;
          }
       }
 
-      tm lTime;
-      lTime.tm_sec  = ((lBuffer[10] - '0') * 10) + (lBuffer[11] - '0');
-      lTime.tm_min  = ((lBuffer[8] - '0') * 10) + (lBuffer[9] - '0');
-      lTime.tm_hour = ((lBuffer[6] - '0') * 10) + (lBuffer[7] - '0');
-      lTime.tm_mday = ((lBuffer[4] - '0') * 10) + (lBuffer[5] - '0');
-      lTime.tm_mon  = (((lBuffer[2] - '0') * 10) + (lBuffer[3] - '0')) - 1;
-      lTime.tm_year = ((lBuffer[0] - '0') * 10) + (lBuffer[1] - '0');
+      tm newTime;
 
-      if (lTime.tm_year < 50) {
-         lTime.tm_year += 100;   // RFC 2459
+      newTime.tm_sec  = ((buffer[10] - '0') * 10) + (buffer[11] - '0');
+      newTime.tm_min  = ((buffer[8] - '0')  * 10) + (buffer[9] - '0');
+      newTime.tm_hour = ((buffer[6] - '0')  * 10) + (buffer[7] - '0');
+      newTime.tm_mday = ((buffer[4] - '0')  * 10) + (buffer[5] - '0');
+      newTime.tm_mon  = (((buffer[2] - '0') * 10) + (buffer[3] - '0')) - 1;
+      newTime.tm_year = ((buffer[0] - '0')  * 10) + (buffer[1] - '0');
+
+      if (newTime.tm_year < 50) {
+         newTime.tm_year += 100;   // RFC 2459
       }
 
-      QDate resDate(lTime.tm_year + 1900, lTime.tm_mon + 1, lTime.tm_mday);
-      QTime resTime(lTime.tm_hour, lTime.tm_min, lTime.tm_sec);
+      QDate resDate(newTime.tm_year + 1900, newTime.tm_mon + 1, newTime.tm_mday);
+      QTime resTime(newTime.tm_hour, newTime.tm_min, newTime.tm_sec);
 
-      QDateTime result(resDate, resTime, QTimeZone::utc());
-      result = result.addSecs(lSecondsFromUCT);
+      QDateTime retval(resDate, resTime, QTimeZone::utc());
+      retval = retval.addSecs(secondsFromUCT);
 
-      return result;
+      return retval;
 
-   } else if (aTime->type == V_ASN1_GENERALIZEDTIME) {
-
-      if (lTimeLength < 15) {
-         return QDateTime();   // should not happen
+   } else if (aTimeType == V_ASN1_GENERALIZEDTIME) {
+      if (aTimeLength < 15) {
+         return QDateTime();
       }
 
-      // generalized time is always YYYYMMDDHHMMSSZ (RFC 2459, section 4.1.2.5.2)
-      tm lTime;
-      lTime.tm_sec  = ((pString[12] - '0') * 10) + (pString[13] - '0');
-      lTime.tm_min  = ((pString[10] - '0') * 10) + (pString[11] - '0');
-      lTime.tm_hour = ((pString[8] - '0') * 10) + (pString[9] - '0');
-      lTime.tm_mday = ((pString[6] - '0') * 10) + (pString[7] - '0');
-      lTime.tm_mon  = (((pString[4] - '0') * 10) + (pString[5] - '0'));
-      lTime.tm_year = ((pString[0] - '0') * 1000) + ((pString[1] - '0') * 100) +
-                      ((pString[2] - '0') * 10) + (pString[3] - '0');
+      tm newTime;
 
-      QDate resDate(lTime.tm_year, lTime.tm_mon, lTime.tm_mday);
-      QTime resTime(lTime.tm_hour, lTime.tm_min, lTime.tm_sec);
+       // generalized time is always YYYYMMDDHHMMSSZ (RFC 2459, section 4.1.2.5.2)
+      newTime.tm_sec  = ((ptrString[12] - '0') * 10)   + (ptrString[13] - '0');
+      newTime.tm_min  = ((ptrString[10] - '0') * 10)   + (ptrString[11] - '0');
+      newTime.tm_hour = ((ptrString[8] - '0')  * 10)   + (ptrString[9] - '0');
+      newTime.tm_mday = ((ptrString[6] - '0')  * 10)   + (ptrString[7] - '0');
+      newTime.tm_mon  = (((ptrString[4] - '0') * 10)   + (ptrString[5] - '0'));
+      newTime.tm_year = ((ptrString[0] - '0')  * 1000) + ((ptrString[1] - '0') * 100) + ((ptrString[2] - '0') * 10) + (ptrString[3] - '0');
 
-      QDateTime result(resDate, resTime, QTimeZone::utc());
-      return result;
+      QDate resDate(newTime.tm_year, newTime.tm_mon, newTime.tm_mday);
+      QTime resTime(newTime.tm_hour, newTime.tm_min, newTime.tm_sec);
+
+      QDateTime retval(resDate, resTime, QTimeZone::utc());
+
+      return retval;
 
    } else {
       qWarning("QSslSocket() Unsupported date format detected");
