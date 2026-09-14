@@ -346,13 +346,11 @@ bool QSslSocketBackendPrivate::initSslContext()
    }
 
    // Save a pointer to this object into the SSL structure
-   if (q_SSLeay() >= 0x10001000L) {
-      q_SSL_set_ex_data(ssl, s_indexForSSLExtraData, this);
-   }
+   q_SSL_set_ex_data(ssl, s_indexForSSLExtraData, this);
 
 #if ! defined(OPENSSL_NO_PSK)
    // Set the client callback for PSK
-   if (q_SSLeay() >= 0x10001000L && mode == QSslSocket::SslClientMode) {
+   if (mode == QSslSocket::SslClientMode) {
       q_SSL_set_psk_client_callback(ssl, &q_ssl_psk_client_callback);
    }
 #endif
