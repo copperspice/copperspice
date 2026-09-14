@@ -104,12 +104,18 @@ QByteArray QSslCertificate::serialNumber() const
    if (d->serialNumberString.isEmpty() && d->x509) {
       ASN1_INTEGER *serialNumber = q_X509_get_serialNumber(d->x509);
 
+      if (serialNumber == nullptr) {
+         return d->serialNumberString;
+      }
+
+      const unsigned char *serialNumberData = q_ASN1_STRING_get0_data(serialNumber);
+      int serialNumberLength = q_ASN1_STRING_length(serialNumber);
 
       QByteArray hexString;
-      hexString.reserve(serialNumber->length * 3);
+      hexString.reserve(serialNumberLength * 3);
 
-      for (int a = 0; a < serialNumber->length; ++a) {
-         hexString += QByteArray::number(serialNumber->data[a], 16).rightJustified(2, '0');
+      for (int k = 0; k < serialNumberLength; ++k) {
+         hexString += QByteArray::number(serialNumberData[k], 16).rightJustified(2, '0');
          hexString += ':';
       }
 
