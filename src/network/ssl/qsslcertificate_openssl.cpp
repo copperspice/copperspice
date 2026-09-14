@@ -439,7 +439,10 @@ static QVariant x509ExtensionToValue(X509_EXTENSION *ext)
 
          // keyid
          if (auth_key->keyid) {
-            QByteArray keyid(reinterpret_cast<const char *>(auth_key->keyid->data), auth_key->keyid->length);
+            const unsigned char *data = q_ASN1_STRING_get0_data(auth_key->keyid);
+            int length = q_ASN1_STRING_length(auth_key->keyid);
+
+            QByteArray keyid(reinterpret_cast<const char *>(data), length);
             result[QString("keyid")] = keyid.toHex();
          }
 
