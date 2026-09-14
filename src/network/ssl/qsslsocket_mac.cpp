@@ -374,27 +374,31 @@ void QSslSocketPrivate::ensureInitialized()
 
 long QSslSocketPrivate::sslLibraryVersionNumber()
 {
-   return 0;
+   // run time value, return version of OS X
+   return QSysInfo::macVersion();
 }
 
 QString QSslSocketPrivate::sslLibraryVersionString()
 {
-   // add call to QSysInfo::prettyProductName();
    return "Secure Transport, Mac OS X";
 }
 
 long QSslSocketPrivate::sslLibraryBuildVersionNumber()
 {
-   return 0;
+   // should return the compile time value, return version of OS X
+   // for now, use the run time value
+
+   return QSysInfo::macVersion();
 }
 
 QString QSslSocketPrivate::sslLibraryBuildVersionString()
 {
-   return sslLibraryVersionString();
+   return "Secure Transport, Mac OS X";
 }
 
 bool QSslSocketPrivate::supportsSsl()
 {
+   // assumption is Secure Transport is always available
    return true;
 }
 
