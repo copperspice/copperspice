@@ -469,9 +469,8 @@ void QSslSocketPrivate::ensureCiphersAndCertsLoaded()
    // enabled for fetching additional root certs after a windows update
 
    // flag is set false by setDefaultCaCertificates()
-   if ((QSysInfo::windowsVersion() & QSysInfo::WV_NT_based) >= QSysInfo::WV_6_0) {
-      s_loadRootCertsOnDemand = true;
-   }
+   s_loadRootCertsOnDemand = true;
+
 #endif
 }
 
