@@ -138,7 +138,7 @@ bool QSslSocket::setSocketDescriptor(qintptr socketDescriptor, SocketState state
                 << state << ',' << openMode << ')';
 #endif
 
-   if (!d->plainSocket) {
+   if (! d->plainSocket) {
       d->createPlainSocket(openMode);
    }
 
@@ -395,7 +395,7 @@ void QSslSocket::setSslConfiguration(const QSslConfiguration &configuration)
    // if the CA certificates were set explicitly (either via
    // QSslConfiguration::setCaCertificates() or QSslSocket::setCaCertificates(),
    // we cannot load the certificates on demand
-   if (!configuration.d->allowRootCertOnDemandLoading) {
+   if (! configuration.d->allowRootCertOnDemandLoading) {
       d->allowRootCertOnDemandLoading = false;
    }
 }
@@ -549,7 +549,8 @@ bool QSslSocket::waitForConnected(int msecs)
 bool QSslSocket::waitForEncrypted(int msecs)
 {
    Q_D(QSslSocket);
-   if (!d->plainSocket || d->connectionEncrypted) {
+
+   if (! d->plainSocket || d->connectionEncrypted) {
       return false;
    }
 
@@ -562,12 +563,12 @@ bool QSslSocket::waitForEncrypted(int msecs)
 
    if (d->plainSocket->state() != QAbstractSocket::ConnectedState) {
       // Wait until we've entered connected state.
-      if (!d->plainSocket->waitForConnected(msecs)) {
+      if (! d->plainSocket->waitForConnected(msecs)) {
          return false;
       }
    }
 
-   while (!d->connectionEncrypted) {
+   while (! d->connectionEncrypted) {
       // Start the handshake, if this hasn't been started yet.
       if (d->mode == UnencryptedMode) {
          startClientEncryption();
@@ -575,7 +576,7 @@ bool QSslSocket::waitForEncrypted(int msecs)
 
       // Loop, waiting until the connection has been encrypted or an error
       // occurs.
-      if (!d->plainSocket->waitForReadyRead(qt_subtract_from_timeout(msecs, stopWatch.elapsed()))) {
+      if (! d->plainSocket->waitForReadyRead(qt_subtract_from_timeout(msecs, stopWatch.elapsed()))) {
          return false;
       }
    }
@@ -586,7 +587,8 @@ bool QSslSocket::waitForEncrypted(int msecs)
 bool QSslSocket::waitForReadyRead(int msecs)
 {
    Q_D(QSslSocket);
-   if (!d->plainSocket) {
+
+   if (! d->plainSocket) {
       return false;
    }
 
@@ -605,7 +607,7 @@ bool QSslSocket::waitForReadyRead(int msecs)
    QElapsedTimer stopWatch;
    stopWatch.start();
 
-   if (!d->connectionEncrypted) {
+   if (! d->connectionEncrypted) {
       // Wait until we've entered encrypted mode, or until a failure occurs.
       if (!waitForEncrypted(msecs)) {
          d->readyReadEmittedPointer = previousReadyReadEmittedPointer;
@@ -613,7 +615,7 @@ bool QSslSocket::waitForReadyRead(int msecs)
       }
    }
 
-   if (!d->writeBuffer.isEmpty()) {
+   if (! d->writeBuffer.isEmpty()) {
       // empty our cleartext write buffer first
       d->transmit();
    }
@@ -631,7 +633,8 @@ bool QSslSocket::waitForReadyRead(int msecs)
 bool QSslSocket::waitForBytesWritten(int msecs)
 {
    Q_D(QSslSocket);
-   if (!d->plainSocket) {
+
+   if (! d->plainSocket) {
       return false;
    }
 
@@ -642,13 +645,14 @@ bool QSslSocket::waitForBytesWritten(int msecs)
    QElapsedTimer stopWatch;
    stopWatch.start();
 
-   if (!d->connectionEncrypted) {
+   if (! d->connectionEncrypted) {
       // Wait until we've entered encrypted mode, or until a failure occurs.
       if (!waitForEncrypted(msecs)) {
          return false;
       }
    }
-   if (!d->writeBuffer.isEmpty()) {
+
+   if (! d->writeBuffer.isEmpty()) {
       // empty our cleartext write buffer first
       d->transmit();
    }
@@ -666,9 +670,10 @@ bool QSslSocket::waitForDisconnected(int msecs)
       return false;
    }
 
-   if (!d->plainSocket) {
+   if (! d->plainSocket) {
       return false;
    }
+
    if (d->mode == UnencryptedMode) {
       return d->plainSocket->waitForDisconnected(msecs);
    }
@@ -676,7 +681,7 @@ bool QSslSocket::waitForDisconnected(int msecs)
    QElapsedTimer stopWatch;
    stopWatch.start();
 
-   if (!d->connectionEncrypted) {
+   if (! d->connectionEncrypted) {
       // Wait until we've entered encrypted mode, or until a failure occurs.
       if (!waitForEncrypted(msecs)) {
          return false;
@@ -779,9 +784,10 @@ void QSslSocket::connectToHost(const QString &hostName, quint16 port, OpenMode o
    Q_D(QSslSocket);
 
    d->preferredNetworkLayerProtocol = protocol;
-   if (!d->initialized) {
+   if (! d->initialized) {
       d->init();
    }
+
    d->initialized = false;
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
@@ -789,7 +795,7 @@ void QSslSocket::connectToHost(const QString &hostName, quint16 port, OpenMode o
                 << hostName << ',' << port << ',' << openMode << ')';
 #endif
 
-   if (!d->plainSocket) {
+   if (! d->plainSocket) {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
       qDebug() << ", Creating plain socket";
@@ -815,7 +821,7 @@ void QSslSocket::disconnectFromHost()
    qDebug() << "QSslSocket::disconnectFromHost()";
 #endif
 
-   if (!d->plainSocket) {
+   if (! d->plainSocket) {
       return;
    }
 
@@ -837,7 +843,7 @@ void QSslSocket::disconnectFromHost()
       emit stateChanged(d->state);
    }
 
-   if (!d->writeBuffer.isEmpty()) {
+   if (! d->writeBuffer.isEmpty()) {
       d->pendingClose = true;
       return;
    }
@@ -1012,6 +1018,7 @@ void QSslSocketPrivate::addDefaultCaCertificates(const QList<QSslCertificate> &c
 {
    QSslSocketPrivate::ensureInitialized();
    QMutexLocker locker(&globalData()->mutex);
+
    globalData()->config.detach();
    globalData()->config->caCertificates += certs;
 }
@@ -1020,6 +1027,7 @@ QSslConfiguration QSslConfigurationPrivate::defaultConfiguration()
 {
    QSslSocketPrivate::ensureInitialized();
    QMutexLocker locker(&globalData()->mutex);
+
    return QSslConfiguration(globalData()->config.data());
 }
 
@@ -1027,6 +1035,7 @@ void QSslConfigurationPrivate::setDefaultConfiguration(const QSslConfiguration &
 {
    QSslSocketPrivate::ensureInitialized();
    QMutexLocker locker(&globalData()->mutex);
+
    if (globalData()->config == configuration.d) {
       return;   // nothing to do
    }
@@ -1111,7 +1120,7 @@ void QSslSocketPrivate::pauseSocketNotifiers(QSslSocket *socket)
 
 void QSslSocketPrivate::resumeSocketNotifiers(QSslSocket *socket)
 {
-   if (!socket->d_func()->plainSocket) {
+   if (! socket->d_func()->plainSocket) {
       return;
    }
    QAbstractSocketPrivate::resumeSocketNotifiers(socket->d_func()->plainSocket);

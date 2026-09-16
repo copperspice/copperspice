@@ -202,7 +202,7 @@ QMultiMap<QSsl::AlternativeNameEntryType, QString> QSslCertificate::subjectAlter
 {
    QMultiMap<QSsl::AlternativeNameEntryType, QString> result;
 
-   if (!d->x509) {
+   if (! d->x509) {
       return result;
    }
 
@@ -216,6 +216,7 @@ QMultiMap<QSsl::AlternativeNameEntryType, QString> QSslCertificate::subjectAlter
          }
 
          int len = q_ASN1_STRING_length(genName->d.ia5);
+
          if (len < 0 || len >= 8192) {
             // broken name
             continue;
@@ -223,6 +224,7 @@ QMultiMap<QSsl::AlternativeNameEntryType, QString> QSslCertificate::subjectAlter
 
          const char *altNameStr = reinterpret_cast<const char *>(q_ASN1_STRING_data(genName->d.ia5));
          const QString altName = QString::fromLatin1(altNameStr, len);
+
          if (genName->type == GEN_DNS) {
             result.insert(QSsl::DnsEntry, altName);
          } else if (genName->type == GEN_EMAIL) {
@@ -293,6 +295,7 @@ QSslKey QSslCertificate::publicKey() const
    }
 
    q_EVP_PKEY_free(pkey);
+
    return key;
 }
 
@@ -304,10 +307,10 @@ static QVariant x509UnknownExtensionToValue(X509_EXTENSION *ext)
    // don't use const for the parameters in the functions pointers stored
    // in the object.
    X509V3_EXT_METHOD *meth = const_cast<X509V3_EXT_METHOD *>(q_X509V3_EXT_get(ext));
-   if (!meth) {
+
+   if (! meth) {
       ASN1_OCTET_STRING *value = q_X509_EXTENSION_get_data(ext);
-      QByteArray result( reinterpret_cast<const char *>(q_ASN1_STRING_data(value)),
-                         q_ASN1_STRING_length(value));
+      QByteArray result( reinterpret_cast<const char *>(q_ASN1_STRING_data(value)), q_ASN1_STRING_length(value));
       return result;
    }
 
@@ -348,7 +351,7 @@ static QVariant x509UnknownExtensionToValue(X509_EXTENSION *ext)
       QByteArray result;
 
       BIO *bio = q_BIO_new(q_BIO_s_mem());
-      if (!bio) {
+      if (! bio) {
          return result;
       }
 
@@ -418,6 +421,7 @@ static QVariant x509ExtensionToValue(X509_EXTENSION *ext)
 
          return result;
       }
+
       break;
 
       case NID_subject_key_identifier: {
@@ -516,25 +520,28 @@ QList<QSslCertificateExtension> QSslCertificate::extensions() const
 
 QByteArray QSslCertificate::toPem() const
 {
-   if (!d->x509) {
+   if (! d->x509) {
       return QByteArray();
    }
+
    return d->QByteArray_from_X509(d->x509, QSsl::Pem);
 }
 
 QByteArray QSslCertificate::toDer() const
 {
-   if (!d->x509) {
+   if (! d->x509) {
       return QByteArray();
    }
+
    return d->QByteArray_from_X509(d->x509, QSsl::Der);
 }
 
 QString QSslCertificate::toText() const
 {
-   if (!d->x509) {
+   if (! d->x509) {
       return QString();
    }
+
    return d->text_from_X509(d->x509);
 }
 
@@ -543,12 +550,12 @@ QString QSslCertificate::toText() const
 
 void QSslCertificatePrivate::init(const QByteArray &data, QSsl::EncodingFormat format)
 {
-   if (!data.isEmpty()) {
-      QList<QSslCertificate> certs = (format == QSsl::Pem)
-                                     ? certificatesFromPem(data, 1)
-                                     : certificatesFromDer(data, 1);
-      if (!certs.isEmpty()) {
+   if (! data.isEmpty()) {
+      QList<QSslCertificate> certs = (format == QSsl::Pem) ? certificatesFromPem(data, 1) : certificatesFromDer(data, 1);
+
+      if (! certs.isEmpty()) {
          *this = *certs.first().d;
+
          if (x509) {
             x509 = q_X509_dup(x509);
          }
@@ -559,7 +566,7 @@ void QSslCertificatePrivate::init(const QByteArray &data, QSsl::EncodingFormat f
 // ### refactor against QSsl::pemFromDer() etc. (to avoid redundant implementations)
 QByteArray QSslCertificatePrivate::QByteArray_from_X509(X509 *x509, QSsl::EncodingFormat format)
 {
-   if (!x509) {
+   if (! x509) {
       qWarning("QSslSocketBackend::X509_to_QByteArray() Device is invalid (nullptr)");
       return QByteArray();
    }
@@ -598,14 +605,15 @@ QByteArray QSslCertificatePrivate::QByteArray_from_X509(X509 *x509, QSsl::Encodi
 
 QString QSslCertificatePrivate::text_from_X509(X509 *x509)
 {
-   if (!x509) {
+   if (! x509) {
       qWarning("QSslSocketBackend::text_from_X509() Device is invalid (nullptr)");
       return QString();
    }
 
    QByteArray result;
    BIO *bio = q_BIO_new(q_BIO_s_mem());
-   if (!bio) {
+
+   if (! bio) {
       return QString();
    }
 
@@ -613,8 +621,9 @@ QString QSslCertificatePrivate::text_from_X509(X509 *x509)
 
    QVarLengthArray<char, 16384> data;
    int count = q_BIO_read(bio, data.data(), 16384);
-   if ( count > 0 ) {
-      result = QByteArray( data.data(), count );
+
+   if (count > 0) {
+      result = QByteArray(data.data(), count);
    }
 
    q_BIO_free(bio);
@@ -661,14 +670,16 @@ static QMultiMap<QByteArray, QString> _q_mapFromX509Name(X509_NAME *name)
 QSslCertificate QSslCertificatePrivate::QSslCertificate_from_X509(X509 *x509)
 {
    QSslCertificate certificate;
-   if (!x509 || !QSslSocket::supportsSsl()) {
+
+   if (! x509 || ! QSslSocket::supportsSsl()) {
       return certificate;
    }
 
    ASN1_TIME *nbef = q_X509_getm_notBefore(x509);
    ASN1_TIME *naft = q_X509_getm_notAfter(x509);
+
    certificate.d->notValidBefore = q_getTimeFromASN1(nbef);
-   certificate.d->notValidAfter = q_getTimeFromASN1(naft);
+   certificate.d->notValidAfter  = q_getTimeFromASN1(naft);
    certificate.d->null = false;
    certificate.d->x509 = q_X509_dup(x509);
 
@@ -706,8 +717,10 @@ QList<QSslCertificate> QSslCertificatePrivate::certificatesFromPem(const QByteAr
       if (startPos == -1) {
          break;
       }
+
       startPos += sizeof(BEGINCERTSTRING) - 1;
-      if (!matchLineFeed(pem, &startPos)) {
+
+      if (! matchLineFeed(pem, &startPos)) {
          break;
       }
 

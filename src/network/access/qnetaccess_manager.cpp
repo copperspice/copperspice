@@ -601,10 +601,10 @@ QStringList QNetworkAccessManager::supportedSchemes() const
    QStringList schemes;
 
    QNetworkAccessManager *self = const_cast<QNetworkAccessManager *>(this);
-   QMetaObject::invokeMethod(self, "supportedSchemesImplementation", Qt::DirectConnection,
-                             Q_RETURN_ARG(QStringList, schemes));
+   QMetaObject::invokeMethod(self, "supportedSchemesImplementation", Qt::DirectConnection, Q_RETURN_ARG(QStringList, schemes));
 
    schemes.removeDuplicates();
+
    return schemes;
 }
 

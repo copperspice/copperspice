@@ -30,7 +30,8 @@
 
 #define DUMMYARG
 
-#if !defined QT_LINKED_OPENSSL
+#if ! defined QT_LINKED_OPENSSL
+
 // **************** Shared declarations ******************
 // ret func(arg)
 
@@ -84,8 +85,8 @@
 // ret func(arg1, arg2, arg3, arg4, arg5)
 #  define DEFINEFUNC5(ret, func, arg1, a, arg2, b, arg3, c, arg4, d, arg5, e, err, funcret) \
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5);         \
-   static _q_PTR_ ## func _q_ ## func = nullptr;                                 \
-   ret q_ ## func(arg1, arg2, arg3, arg4, arg5) { \
+   static _q_PTR_ ## func _q_ ## func = nullptr;                         \
+   ret q_ ## func(arg1, arg2, arg3, arg4, arg5) {                        \
       if ( _q_ ## func == nullptr ) {                                    \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
@@ -96,8 +97,8 @@
 // ret func(arg1, arg2, arg3, arg4, arg6)
 #  define DEFINEFUNC6(ret, func, arg1, a, arg2, b, arg3, c, arg4, d, arg5, e, arg6, f, err, funcret) \
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6);   \
-   static _q_PTR_ ## func _q_ ## func = nullptr;                                 \
-   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6) { \
+   static _q_PTR_ ## func _q_ ## func = nullptr;                         \
+   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6) {                  \
       if ( _q_ ## func == nullptr ) {                                    \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
@@ -107,11 +108,11 @@
 
 // ret func(arg1, arg2, arg3, arg4, arg6, arg7)
 #  define DEFINEFUNC7(ret, func, arg1, a, arg2, b, arg3, c, arg4, d, arg5, e, arg6, f, arg7, g, err, funcret) \
-   typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6, arg7);   \
-   static _q_PTR_ ## func _q_ ## func = nullptr;                                       \
-   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7) { \
-         qWarning("QSslSocket() Unable to call unresolved function "#func); \
+   typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6, arg7); \
+   static _q_PTR_ ## func _q_ ## func = nullptr;                             \
+   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {                \
       if ( _q_ ## func == nullptr ) {                                        \
+         qWarning("QSslSocket() Unable to call unresolved function "#func);  \
          err; \
       } \
       funcret _q_ ## func(a, b, c, d, e, f, g); \
@@ -120,21 +121,22 @@
 // ret func(arg1, arg2, arg3, arg4, arg6, arg7, arg8, arg9)
 #  define DEFINEFUNC9(ret, func, arg1, a, arg2, b, arg3, c, arg4, d, arg5, e, arg6, f, arg7, g, arg8, h, arg9, i, err, funcret) \
    typedef ret (*_q_PTR_ ## func)(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);   \
-   static _q_PTR_ ## func _q_ ## func = nullptr;                                                   \
-   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) { \
+   static _q_PTR_ ## func _q_ ## func = nullptr;                                           \
+   ret q_ ## func(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {   \
       if ( _q_ ## func == nullptr ) {                                       \
          qWarning("QSslSocket() Unable to call unresolved function "#func); \
          err; \
-      }   \
+      } \
       funcret _q_ ## func(a, b, c, d, e, f, g, h, i); \
    }
 
 
 #else // ! defined QT_LINKED_OPENSSL
+
 // **************** Static declarations ******************
 
 // ret func(arg)
-#  define DEFINEFUNC(ret, func, arg, a, err, funcret)                           \
+#  define DEFINEFUNC(ret, func, arg, a, err, funcret) \
    ret q_ ## func(arg) { funcret func(a); }
 
 // ret func(arg1, arg2)
@@ -169,6 +171,7 @@
 #endif // ! defined QT_LINKED_OPENSSL
 
 bool q_resolveOpenSslSymbols();
+
 long q_ASN1_INTEGER_get(ASN1_INTEGER *a);
 unsigned char *q_ASN1_STRING_data(ASN1_STRING *a);
 int q_ASN1_STRING_length(ASN1_STRING *a);
@@ -184,6 +187,7 @@ int q_BIO_read(BIO *a, void *b, int c);
 BIO_METHOD *q_BIO_s_mem();
 int q_BIO_write(BIO *a, const void *b, int c);
 int q_BN_num_bits(const BIGNUM *a);
+
 #ifndef OPENSSL_NO_EC
 const EC_GROUP* q_EC_KEY_get0_group(const EC_KEY* k);
 int q_EC_GROUP_get_degree(const EC_GROUP* g);
@@ -193,9 +197,7 @@ void q_CRYPTO_free(void *a);
 DSA *q_DSA_new();
 void q_DSA_free(DSA *a);
 
-
 X509 *q_d2i_X509(X509 **a, const unsigned char **b, long c);
-
 
 char *q_ERR_error_string(unsigned long a, char *b);
 unsigned long q_ERR_get_error();
@@ -217,6 +219,7 @@ const EVP_CIPHER *q_EVP_rc2_cbc();
 int q_EVP_PKEY_assign(EVP_PKEY *a, int b, char *c);
 int q_EVP_PKEY_set1_RSA(EVP_PKEY *a, RSA *b);
 int q_EVP_PKEY_set1_DSA(EVP_PKEY *a, DSA *b);
+
 #ifndef OPENSSL_NO_EC
 int q_EVP_PKEY_set1_EC_KEY(EVP_PKEY *a, EC_KEY *b);
 #endif
@@ -224,6 +227,7 @@ int q_EVP_PKEY_set1_EC_KEY(EVP_PKEY *a, EC_KEY *b);
 void q_EVP_PKEY_free(EVP_PKEY *a);
 RSA *q_EVP_PKEY_get1_RSA(EVP_PKEY *a);
 DSA *q_EVP_PKEY_get1_DSA(EVP_PKEY *a);
+
 #ifndef OPENSSL_NO_EC
 EC_KEY *q_EVP_PKEY_get1_EC_KEY(EVP_PKEY *a);
 #endif
@@ -241,31 +245,38 @@ int q_OBJ_obj2nid(const ASN1_OBJECT *a);
 
 #ifdef SSLEAY_MACROS
 void *q_PEM_ASN1_read_bio(d2i_of_void *a, const char *b, BIO *c, void **d, pem_password_cb *e, void *f);
+
 #else
 DSA *q_PEM_read_bio_DSAPrivateKey(BIO *a, DSA **b, pem_password_cb *c, void *d);
 RSA *q_PEM_read_bio_RSAPrivateKey(BIO *a, RSA **b, pem_password_cb *c, void *d);
+
 #ifndef OPENSSL_NO_EC
 EC_KEY *q_PEM_read_bio_ECPrivateKey(BIO *a, EC_KEY **b, pem_password_cb *c, void *d);
 #endif
-int q_PEM_write_bio_DSAPrivateKey(BIO *a, DSA *b, const EVP_CIPHER *c, unsigned char *d,
-                                  int e, pem_password_cb *f, void *g);
-int q_PEM_write_bio_RSAPrivateKey(BIO *a, RSA *b, const EVP_CIPHER *c, unsigned char *d,
-                                  int e, pem_password_cb *f, void *g);
+
+int q_PEM_write_bio_DSAPrivateKey(BIO *a, DSA *b, const EVP_CIPHER *c, unsigned char *d, int e, pem_password_cb *f, void *g);
+int q_PEM_write_bio_RSAPrivateKey(BIO *a, RSA *b, const EVP_CIPHER *c, unsigned char *d, int e, pem_password_cb *f, void *g);
+
 #ifndef OPENSSL_NO_EC
-int q_PEM_write_bio_ECPrivateKey(BIO *a, EC_KEY *b, const EVP_CIPHER *c, unsigned char *d,
-                                  int e, pem_password_cb *f, void *g);
+int q_PEM_write_bio_ECPrivateKey(BIO *a, EC_KEY *b, const EVP_CIPHER *c, unsigned char *d, int e, pem_password_cb *f, void *g);
 #endif
+
 #endif
+
 DSA *q_PEM_read_bio_DSA_PUBKEY(BIO *a, DSA **b, pem_password_cb *c, void *d);
 RSA *q_PEM_read_bio_RSA_PUBKEY(BIO *a, RSA **b, pem_password_cb *c, void *d);
+
 #ifndef OPENSSL_NO_EC
 EC_KEY *q_PEM_read_bio_EC_PUBKEY(BIO *a, EC_KEY **b, pem_password_cb *c, void *d);
 #endif
+
 int q_PEM_write_bio_DSA_PUBKEY(BIO *a, DSA *b);
 int q_PEM_write_bio_RSA_PUBKEY(BIO *a, RSA *b);
+
 #ifndef OPENSSL_NO_EC
 int q_PEM_write_bio_EC_PUBKEY(BIO *a, EC_KEY *b);
 #endif
+
 void q_RAND_seed(const void *a, int b);
 int q_RAND_status();
 RSA *q_RSA_new();
@@ -329,26 +340,29 @@ void q_SSL_set_connect_state(SSL *a);
 int q_SSL_shutdown(SSL *a);
 int q_SSL_set_session(SSL *to, SSL_SESSION *session);
 void q_SSL_SESSION_free(SSL_SESSION *ses);
+
 SSL_SESSION *q_SSL_get1_session(SSL *ssl);
 SSL_SESSION *q_SSL_get_session(const SSL *ssl);
 
 unsigned long q_SSL_SESSION_get_ticket_lifetime_hint(const SSL_SESSION *s);
-int q_CRYPTO_get_ex_new_index(int class_index, long argl, void *argp, CRYPTO_EX_new *new_func, CRYPTO_EX_dup *dup_func, CRYPTO_EX_free *free_func);
+int q_CRYPTO_get_ex_new_index(int class_index, long argl, void *argp, CRYPTO_EX_new *new_func,
+      CRYPTO_EX_dup *dup_func, CRYPTO_EX_free *free_func);
 
 int q_SSL_set_ex_data(SSL *ssl, int idx, void *arg);
 void *q_SSL_get_ex_data(const SSL *ssl, int idx);
 
 #ifndef OPENSSL_NO_PSK
 typedef unsigned int (*q_psk_client_callback_t)(SSL *ssl, const char *hint, char *identity, unsigned int max_identity_len, unsigned char *psk, unsigned int max_psk_len);
-void q_SSL_set_psk_client_callback(SSL *ssl, q_psk_client_callback_t callback);
+
+   void q_SSL_set_psk_client_callback(SSL *ssl, q_psk_client_callback_t callback);
 #endif
 
 #ifndef OPENSSL_NO_SSL2
-const SSL_METHOD *q_SSLv2_client_method();
+   const SSL_METHOD *q_SSLv2_client_method();
 #endif
 
 #ifndef OPENSSL_NO_SSL3_METHOD
-const SSL_METHOD *q_SSLv3_client_method();
+   const SSL_METHOD *q_SSLv3_client_method();
 #endif
 
 const SSL_METHOD *q_TLS_client_method();
@@ -380,29 +394,36 @@ EVP_PKEY *q_X509_get_pubkey(X509 *x);
 int q_EVP_PKEY_base_id(const EVP_PKEY *pkey);
 
 #ifdef SSLEAY_MACROS
-void *q_ASN1_dup(i2d_of_void *i2d, d2i_of_void *d2i, char *x);
-#define q_X509_dup(x509) (X509 *)q_ASN1_dup((i2d_of_void *)q_i2d_X509, \
-                                            (d2i_of_void *)q_d2i_X509,(char *)x509)
+   void *q_ASN1_dup(i2d_of_void *i2d, d2i_of_void *d2i, char *x);
+
+#define q_X509_dup(x509) (X509 *)q_ASN1_dup((i2d_of_void *)q_i2d_X509, (d2i_of_void *)q_d2i_X509,(char *)x509)
+
 #else
-X509 *q_X509_dup(X509 *a);
+   X509 *q_X509_dup(X509 *a);
+
 #endif
 
 void q_X509_print(BIO *a, X509*b);
+
 ASN1_OBJECT *q_X509_EXTENSION_get_object(X509_EXTENSION *a);
+ASN1_OCTET_STRING *q_X509_EXTENSION_get_data(X509_EXTENSION *a);
+
+const X509V3_EXT_METHOD *q_X509V3_EXT_get(X509_EXTENSION *a);
+void *q_X509V3_EXT_d2i(X509_EXTENSION *a);
+int q_X509_EXTENSION_get_critical(X509_EXTENSION *a);
+
 void q_X509_free(X509 *a);
 X509_EXTENSION *q_X509_get_ext(X509 *a, int b);
 int q_X509_get_ext_count(X509 *a);
 void *q_X509_get_ext_d2i(X509 *a, int b, int *c, int *d);
-const X509V3_EXT_METHOD *q_X509V3_EXT_get(X509_EXTENSION *a);
-void *q_X509V3_EXT_d2i(X509_EXTENSION *a);
-int q_X509_EXTENSION_get_critical(X509_EXTENSION *a);
-ASN1_OCTET_STRING *q_X509_EXTENSION_get_data(X509_EXTENSION *a);
+
 void q_BASIC_CONSTRAINTS_free(BASIC_CONSTRAINTS *a);
 void q_AUTHORITY_KEYID_free(AUTHORITY_KEYID *a);
 int q_ASN1_STRING_print(BIO *a, const ASN1_STRING *b);
 
 int q_X509_digest(X509* a, const EVP_MD* digest, unsigned char* md, unsigned int* n);
 int q_X509_check_issued(X509 *a, X509 *b);
+
 X509_NAME *q_X509_get_issuer_name(X509 *a);
 X509_NAME *q_X509_get_subject_name(X509 *a);
 int q_X509_verify_cert(X509_STORE_CTX *ctx);
@@ -415,8 +436,7 @@ void q_X509_STORE_free(X509_STORE *store);
 X509_STORE *q_X509_STORE_new();
 int q_X509_STORE_add_cert(X509_STORE *ctx, X509 *x);
 void q_X509_STORE_CTX_free(X509_STORE_CTX *storeCtx);
-int q_X509_STORE_CTX_init(X509_STORE_CTX *ctx, X509_STORE *store,
-                          X509 *x509, STACK_OF(X509) *chain);
+int q_X509_STORE_CTX_init(X509_STORE_CTX *ctx, X509_STORE *store, X509 *x509, STACK_OF(X509) *chain);
 X509_STORE_CTX *q_X509_STORE_CTX_new();
 int q_X509_STORE_CTX_set_purpose(X509_STORE_CTX *ctx, int purpose);
 int q_X509_STORE_CTX_get_error(X509_STORE_CTX *ctx);
@@ -441,7 +461,6 @@ void q_EC_KEY_free(EC_KEY *ecdh);
 
 // EC curves management
 size_t q_EC_get_builtin_curves(EC_builtin_curve *r, size_t nitems);
-
 int q_EC_curve_nist2nid(const char *name);
 #endif
 
@@ -454,44 +473,41 @@ void q_PKCS12_free(PKCS12 *pkcs12);
 #define q_BIO_pending(b) (int)q_BIO_ctrl(b,BIO_CTRL_PENDING,0,nullptr)
 
 #ifdef SSLEAY_MACROS
-int     q_i2d_DSAPrivateKey(const DSA *a, unsigned char **pp);
-int     q_i2d_RSAPrivateKey(const RSA *a, unsigned char **pp);
-RSA *q_d2i_RSAPrivateKey(RSA **a, unsigned char **pp, long length);
-DSA *q_d2i_DSAPrivateKey(DSA **a, unsigned char **pp, long length);
+   int  q_i2d_DSAPrivateKey(const DSA *a, unsigned char **pp);
+   int  q_i2d_RSAPrivateKey(const RSA *a, unsigned char **pp);
+   RSA *q_d2i_RSAPrivateKey(RSA **a, unsigned char **pp, long length);
+   DSA *q_d2i_DSAPrivateKey(DSA **a, unsigned char **pp, long length);
 
-#define q_PEM_read_bio_RSAPrivateKey(bp, x, cb, u) \
-   (RSA *)q_PEM_ASN1_read_bio( \
+#define q_PEM_read_bio_RSAPrivateKey(bp, x, cb, u) (RSA *)q_PEM_ASN1_read_bio( \
       (void *(*)(void**, const unsigned char**, long int))q_d2i_RSAPrivateKey, PEM_STRING_RSA, bp, (void **)x, cb, u)
+
 #define q_PEM_read_bio_DSAPrivateKey(bp, x, cb, u) \
-   (DSA *)q_PEM_ASN1_read_bio( \
-      (void *(*)(void**, const unsigned char**, long int))q_d2i_DSAPrivateKey, PEM_STRING_DSA, bp, (void **)x, cb, u)
+      (DSA *)q_PEM_ASN1_read_bio((void *(*)(void**, const unsigned char**, long int))q_d2i_DSAPrivateKey, PEM_STRING_DSA, bp, (void **)x, cb, u)
+
 #define q_PEM_write_bio_RSAPrivateKey(bp,x,enc,kstr,klen,cb,u) \
-   PEM_ASN1_write_bio((int (*)(void*, unsigned char**))q_i2d_RSAPrivateKey,PEM_STRING_RSA, \
-                      bp,(char *)x,enc,kstr,klen,cb,u)
+      PEM_ASN1_write_bio((int (*)(void*, unsigned char**))q_i2d_RSAPrivateKey,PEM_STRING_RSA, bp,(char *)x,enc,kstr,klen,cb,u)
+
 #define q_PEM_write_bio_DSAPrivateKey(bp,x,enc,kstr,klen,cb,u) \
-   PEM_ASN1_write_bio((int (*)(void*, unsigned char**))q_i2d_DSAPrivateKey,PEM_STRING_DSA, \
-                      bp,(char *)x,enc,kstr,klen,cb,u)
+      PEM_ASN1_write_bio((int (*)(void*, unsigned char**))q_i2d_DSAPrivateKey,PEM_STRING_DSA, bp,(char *)x,enc,kstr,klen,cb,u)
 #endif
 
-#define q_SSL_CTX_set_mode(ctx,op) q_SSL_CTX_ctrl((ctx),SSL_CTRL_MODE,(op),nullptr)
 long q_SSL_CTX_set_options(SSL_CTX *ctx, long options);
 
-
-#define q_sk_GENERAL_NAME_num(st) q_SKM_sk_num(GENERAL_NAME, (st))
-#define q_sk_GENERAL_NAME_value(st, i) q_SKM_sk_value(GENERAL_NAME, (st), (i))
-#define q_sk_X509_num(st) q_SKM_sk_num(X509, (st))
-#define q_sk_X509_value(st, i) q_SKM_sk_value(X509, (st), (i))
-#define q_sk_SSL_CIPHER_num(st) q_SKM_sk_num(SSL_CIPHER, (st))
-#define q_sk_SSL_CIPHER_value(st, i) q_SKM_sk_value(SSL_CIPHER, (st), (i))
+#define q_SSL_CTX_set_mode(ctx,op)                q_SSL_CTX_ctrl((ctx),SSL_CTRL_MODE,(op),nullptr)
 
 #define q_SKM_sk_num(type, st)                    ((int (*)(const STACK_OF(type) *))q_OPENSSL_sk_num)(st)
 #define q_SKM_sk_value(type, st,i)                ((type * (*)(const STACK_OF(type) *, int))q_OPENSSL_sk_value)(st, i)
-#define q_SSL_CTX_add_extra_chain_cert(ctx,x509) \
-      q_SSL_CTX_ctrl(ctx,SSL_CTRL_EXTRA_CHAIN_CERT,0,(char *)x509)
 
-#define q_EVP_PKEY_assign_RSA(pkey,rsa) q_EVP_PKEY_assign((pkey),EVP_PKEY_RSA,(char *)(rsa))
-#define q_EVP_PKEY_assign_DSA(pkey,dsa) q_EVP_PKEY_assign((pkey),EVP_PKEY_DSA,(char *)(dsa))
-#define q_OpenSSL_add_all_algorithms()  q_OPENSSL_add_all_algorithms_conf()
+#define q_sk_GENERAL_NAME_num(st)                 q_SKM_sk_num(GENERAL_NAME, (st))
+#define q_sk_GENERAL_NAME_value(st, i)            q_SKM_sk_value(GENERAL_NAME, (st), (i))
+#define q_sk_X509_num(st)                         q_SKM_sk_num(X509, (st))
+#define q_sk_X509_value(st, i)                    q_SKM_sk_value(X509, (st), (i))
+#define q_sk_SSL_CIPHER_num(st)                   q_SKM_sk_num(SSL_CIPHER, (st))
+#define q_sk_SSL_CIPHER_value(st, i)              q_SKM_sk_value(SSL_CIPHER, (st), (i))
+#define q_SSL_CTX_add_extra_chain_cert(ctx,x509)  q_SSL_CTX_ctrl(ctx,SSL_CTRL_EXTRA_CHAIN_CERT,0,(char *)x509)
+#define q_EVP_PKEY_assign_RSA(pkey,rsa)           q_EVP_PKEY_assign((pkey),EVP_PKEY_RSA,(char *)(rsa))
+#define q_EVP_PKEY_assign_DSA(pkey,dsa)           q_EVP_PKEY_assign((pkey),EVP_PKEY_DSA,(char *)(dsa))
+#define q_OpenSSL_add_all_algorithms()            q_OPENSSL_add_all_algorithms_conf()
 
 ASN1_TIME * q_X509_getm_notAfter(const X509 *x);
 ASN1_TIME * q_X509_getm_notBefore(const X509 *x);
@@ -499,6 +515,7 @@ ASN1_TIME * q_X509_getm_notBefore(const X509 *x);
 void q_X509_STORE_set_verify_cb(X509_STORE *ctx, X509_STORE_CTX_verify_cb verify_cb);
 int q_SSL_CTX_load_verify_locations(SSL_CTX *ctx, const char *CAfile, const char *CApath);
 long q_SSLeay();
+
 const char *q_SSLeay_version(int type);
 int q_i2d_SSL_SESSION(SSL_SESSION *in, unsigned char **pp);
 SSL_SESSION *q_d2i_SSL_SESSION(SSL_SESSION **a, const unsigned char **pp, long length);
@@ -509,8 +526,8 @@ int q_SSL_select_next_proto(unsigned char **out, unsigned char *outlen,
 
 void q_SSL_CTX_set_next_proto_select_cb(SSL_CTX *s, int (*cb) (SSL *ssl, unsigned char **out,
       unsigned char *outlen, const unsigned char *in, unsigned int inlen, void *arg), void *arg);
-void q_SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data, unsigned *len);
 
+void q_SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data, unsigned *len);
 #endif
 
 //

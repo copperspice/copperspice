@@ -308,4 +308,3 @@ bool QSslConfigurationPrivate::peerSessionWasShared(const QSslConfiguration &con
 {
    return configuration.d->peerSessionShared;
 }
-

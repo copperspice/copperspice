@@ -150,7 +150,8 @@ init_context:
 
    if (! sslContext->ctx) {
       // After stopping Flash 10 the SSL library loses its ciphers. Try re-adding them by re-initializing the library
-      if (!reinitialized) {
+
+      if (! reinitialized) {
          reinitialized = true;
 
          if (q_OPENSSL_init_ssl(0, nullptr) == 1 && q_OPENSSL_init_crypto(0, nullptr) == 1) {
@@ -159,9 +160,10 @@ init_context:
       }
 
       sslContext->errorStr = QSslSocket::tr("Error creating SSL context (%1)")
-                  .formatArg(unsupportedProtocol ? QSslSocket::tr("unsupported protocol") : QSslSocketBackendPrivate::getErrorsFromOpenSsl());
+            .formatArg(unsupportedProtocol ? QSslSocket::tr("unsupported protocol") : QSslSocketBackendPrivate::getErrorsFromOpenSsl());
 
       sslContext->errorCode = QSslError::UnspecifiedError;
+
       return sslContext;
    }
 
@@ -197,6 +199,7 @@ init_context:
    if (! q_SSL_CTX_set_cipher_list(sslContext->ctx, cipherString.data())) {
       sslContext->errorStr = QSslSocket::tr("Invalid or empty cipher list (%1)").formatArg(QSslSocketBackendPrivate::getErrorsFromOpenSsl());
       sslContext->errorCode = QSslError::UnspecifiedError;
+
       return sslContext;
    }
 
@@ -230,7 +233,7 @@ init_context:
       }
    }
 
-   if (!sslContext->sslConfiguration.localCertificate().isNull()) {
+   if (! sslContext->sslConfiguration.localCertificate().isNull()) {
       // Require a private key as well
       if (sslContext->sslConfiguration.privateKey().isNull()) {
          sslContext->errorStr = QSslSocket::tr("Cannot provide a certificate with no key, %1").formatArg(QSslSocketBackendPrivate::getErrorsFromOpenSsl());
@@ -337,16 +340,17 @@ init_context:
 
    const QVector<QSslEllipticCurve> qcurves = sslContext->sslConfiguration.ellipticCurves();
 
-   if (!qcurves.isEmpty()) {
+   if (! qcurves.isEmpty()) {
 
 #if ! defined(OPENSSL_NO_EC)
       // Set the curves to be used
+
       if (q_SSLeay() >= 0x10002000L) {
          // SSL_CTX_ctrl wants a non-const pointer as last argument,
          // but let's avoid a copy into a temporary array
 
          if (! q_SSL_CTX_ctrl(sslContext->ctx, SSL_CTRL_SET_CURVES, qcurves.size(),
-                              const_cast<int *>(reinterpret_cast<const int *>(qcurves.data())))) {
+               const_cast<int *>(reinterpret_cast<const int *>(qcurves.data())))) {
 
             sslContext->errorStr  = msgErrorSettingEllipticCurves(QSslSocketBackendPrivate::getErrorsFromOpenSsl());
             sslContext->errorCode = QSslError::UnspecifiedError;
@@ -415,13 +419,14 @@ SSL *QSslContext::createSsl()
    SSL *ssl = q_SSL_new(ctx);
    q_SSL_clear(ssl);
 
-   if (!session && !sessionASN1().isEmpty() && !sslConfiguration.testSslOption(QSsl::SslOptionDisableSessionPersistence)) {
+   if (! session && ! sessionASN1().isEmpty() && ! sslConfiguration.testSslOption(QSsl::SslOptionDisableSessionPersistence)) {
       const unsigned char *data = reinterpret_cast<const unsigned char *>(m_sessionASN1.constData());
       session = q_d2i_SSL_SESSION(nullptr, &data, m_sessionASN1.size());
    }
 
    if (session) {
       // Try to resume the last session we cached
+
       if (! q_SSL_set_session(ssl, session)) {
          qWarning("QSslContext::createSsl() Unable to set SSL session");
          q_SSL_SESSION_free(session);
@@ -446,9 +451,10 @@ SSL *QSslContext::createSsl()
          m_supportedNPNVersions.append(protocols.at(a).size()).append(protocols.at(a));
       }
 
-      m_npnContext.data = reinterpret_cast<unsigned char *>(m_supportedNPNVersions.data());
-      m_npnContext.len = m_supportedNPNVersions.count();
+      m_npnContext.data   = reinterpret_cast<unsigned char *>(m_supportedNPNVersions.data());
+      m_npnContext.len    = m_supportedNPNVersions.count();
       m_npnContext.status = QSslConfiguration::NextProtocolNegotiationNone;
+
       q_SSL_CTX_set_next_proto_select_cb(ctx, next_proto_cb, &m_npnContext);
    }
 #endif

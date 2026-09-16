@@ -96,6 +96,7 @@ static bool qt_setSessionProtocol(SSLContextRef context, const QSslConfiguration
       if (err == noErr) {
          err = SSLSetProtocolVersionMax(context, kTLSProtocol11);
       }
+
    } else if (configuration.protocol == QSsl::TlsV1_2) {
       err = SSLSetProtocolVersionMin(context, kTLSProtocol12);
 
@@ -152,30 +153,13 @@ static bool qt_setSessionProtocol(SSLContextRef context, const QSslConfiguration
    return err == noErr;
 }
 
-
 static bool qt_setSessionProtocolOSX(SSLContextRef context, const QSslConfigurationPrivate &configuration, QTcpSocket *plainSocket)
 {
-   // Without SSLSetProtocolVersionMin/Max functions it's quite difficult
-   // to have the required result:
-   // If we use SSLSetProtocolVersion - any constant except the ones with 'Only' suffix -
-   // allows a negotiation and we can not set the lower limit.
-   // SSLSetProtocolVersionEnabled supports only a limited subset of constants, if you believe their docs:
-   // kSSLProtocol2
-   // kSSLProtocol3
-   // kTLSProtocol1
-   // kSSLProtocolAll
-   // Here we can only have a look into the SecureTransport's code and hope that what we see there
-   // and what we have on 10.7 is similar:
-   // SSLSetProtocoLVersionEnabled actually accepts other constants also,
-   // called twice with two different protocols it sets a range,
-   // called once with a protocol (when all protocols were disabled)
-   // - only this protocol is enabled (without a lower limit negotiation).
-
    Q_ASSERT(context);
 
    OSStatus err = noErr;
 
-   // First, disable ALL:
+   // First disable ALL
    if (SSLSetProtocolVersionEnabled(context, kSSLProtocolAll, false) != noErr) {
       return false;
    }
@@ -469,7 +453,7 @@ void QSslSocketBackendPrivate::disconnected()
 void QSslSocketBackendPrivate::disconnectFromHost()
 {
    if (context) {
-      if (!shutdown) {
+      if (! shutdown) {
          SSLClose(context);
          shutdown = true;
       }
@@ -480,6 +464,7 @@ void QSslSocketBackendPrivate::disconnectFromHost()
 QSslCipher QSslSocketBackendPrivate::sessionCipher() const
 {
    SSLCipherSuite cipher = 0;
+
    if (context && SSLGetNegotiatedCipher(context, &cipher) == noErr) {
       return QSslCipher_from_SSLCipherSuite(cipher);
    }
@@ -489,12 +474,13 @@ QSslCipher QSslSocketBackendPrivate::sessionCipher() const
 
 QSsl::SslProtocol QSslSocketBackendPrivate::sessionProtocol() const
 {
-   if (!context) {
+   if (! context) {
       return QSsl::UnknownProtocol;
    }
 
    SSLProtocol protocol = kSSLProtocolUnknown;
    const OSStatus err = SSLGetNegotiatedProtocolVersion(context, &protocol);
+
    if (err != noErr) {
       qWarning() << "QSslSocketBackend::sessionProtocol() SSLGetNegotiatedProtocolVersion failed - " << err;
       return QSsl::UnknownProtocol;
@@ -507,10 +493,13 @@ QSsl::SslProtocol QSslSocketBackendPrivate::sessionProtocol() const
          return QSsl::SslV3;
       case kTLSProtocol1:
          return QSsl::TlsV1_0;
+
       case kTLSProtocol11:
          return QSsl::TlsV1_1;
+
       case kTLSProtocol12:
          return QSsl::TlsV1_2;
+
       default:
          return QSsl::UnknownProtocol;
    }
@@ -518,11 +507,12 @@ QSsl::SslProtocol QSslSocketBackendPrivate::sessionProtocol() const
 
 void QSslSocketBackendPrivate::startClientEncryption()
 {
-   if (!initSslContext()) {
-      // Error description/code were set, 'error' emitted
-      // by initSslContext, but OpenSSL socket also sets error
-      // emits a signal twice, so ...
+   if (! initSslContext()) {
+      // Error description/code set, 'error' emitted
+      // by initSslContext, but OpenSSL socket also sets error emits a signal twice
+
       setErrorAndEmit(QAbstractSocket::SslInternalError, "Unable to init SSL Context");
+
       return;
    }
 
@@ -531,11 +521,12 @@ void QSslSocketBackendPrivate::startClientEncryption()
 
 void QSslSocketBackendPrivate::startServerEncryption()
 {
-   if (!initSslContext()) {
-      // Error description/code were set, 'error' emitted
-      // by initSslContext, but OpenSSL socket also sets error
-      // emits a signal twice, so ...
+   if (! initSslContext()) {
+      // Error description/code set, 'error' emitted
+      // by initSslContext, but OpenSSL socket also sets error emits a signal twice
+
       setErrorAndEmit(QAbstractSocket::SslInternalError, "Unable to init SSL Context");
+
       return;
    }
 
@@ -546,18 +537,20 @@ void QSslSocketBackendPrivate::transmit()
 {
    Q_Q(QSslSocket);
 
-   // If we don't have any SSL context, don't bother transmitting.
+   // If we do not have any SSL context, don't bother transmitting.
    // Edit: if SSL session closed, don't bother either.
-   if (!context || shutdown) {
+
+   if (! context || shutdown) {
       return;
    }
 
-   if (!connectionEncrypted) {
+   if (! connectionEncrypted) {
       startHandshake();
    }
 
    if (connectionEncrypted && !writeBuffer.isEmpty()) {
       qint64 totalBytesWritten = 0;
+
       while (writeBuffer.nextDataBlockSize() > 0) {
          const size_t nextDataBlockSize = writeBuffer.nextDataBlockSize();
          size_t writtenBytes = 0;
@@ -579,8 +572,9 @@ void QSslSocketBackendPrivate::transmit()
       }
 
       if (totalBytesWritten > 0) {
-         // Don't emit bytesWritten() recursively.
-         if (!emittedBytesWritten) {
+         // Do not emit bytesWritten() recursively
+
+         if (! emittedBytesWritten) {
             emittedBytesWritten = true;
             emit q->bytesWritten(totalBytesWritten);
             emittedBytesWritten = false;
@@ -601,6 +595,7 @@ void QSslSocketBackendPrivate::transmit()
             setErrorAndEmit(QAbstractSocket::RemoteHostClosedError,
                             QSslSocket::tr("The TLS/SSL connection has been closed"));
             break;
+
          } else if (err != noErr && err != errSSLWouldBlock) {
             setErrorAndEmit(QAbstractSocket::SslInternalError, QString("SSLRead failed: %1").formatArg(err));
             break;
@@ -609,9 +604,11 @@ void QSslSocketBackendPrivate::transmit()
          if (readBytes) {
             char *const ptr = buffer.reserve(readBytes);
             std::copy(data.data(), data.data() + readBytes, ptr);
+
             if (readyReadEmittedPointer) {
                *readyReadEmittedPointer = true;
             }
+
             emit q->readyRead();
          }
 
@@ -621,7 +618,6 @@ void QSslSocketBackendPrivate::transmit()
       }
    }
 }
-
 
 QList<QSslError> (QSslSocketBackendPrivate::verify)(QList<QSslCertificate> certificateChain, const QString &hostName)
 {
@@ -817,6 +813,7 @@ QSslCipher QSslSocketBackendPrivate::QSslCipher_from_SSLCipherSuite(SSLCipherSui
       default:
          return ciph;
    }
+
    ciph.d->isNull = false;
 
    // protocol
@@ -828,6 +825,7 @@ QSslCipher QSslSocketBackendPrivate::QSslCipher_from_SSLCipherSuite(SSLCipherSui
    }
 
    const QStringList bits = ciph.d->name.split('-');
+
    if (bits.size() >= 2) {
       if (bits.size() == 2 || bits.size() == 3) {
          ciph.d->keyExchangeMethod = "RSA";
@@ -908,18 +906,18 @@ bool QSslSocketBackendPrivate::initSslContext()
 
    SSLSetConnection(context, plainSocket);
 
-   if (mode == QSslSocket::SslServerMode
-         && !configuration.localCertificateChain.isEmpty()) {
+   if (mode == QSslSocket::SslServerMode && ! configuration.localCertificateChain.isEmpty()) {
       QString errorDescription;
       QAbstractSocket::SocketError errorCode = QAbstractSocket::UnknownSocketError;
-      if (!setSessionCertificate(errorDescription, errorCode)) {
+
+      if (! setSessionCertificate(errorDescription, errorCode)) {
          destroySslContext();
          setErrorAndEmit(errorCode, errorDescription);
          return false;
       }
    }
 
-   if (!setSessionProtocol()) {
+   if (! setSessionProtocol()) {
       destroySslContext();
       setErrorAndEmit(QAbstractSocket::SslInternalError, "Failed to set protocol version");
       return false;
@@ -1314,7 +1312,7 @@ bool QSslSocketBackendPrivate::startHandshake()
 
       // setSessionCertificate does not fail if we have no certificate.
       // Failure means a real error (invalid certificate, no private key, etc).
-      if (!setSessionCertificate(errorDescription, errorCode)) {
+      if (! setSessionCertificate(errorDescription, errorCode)) {
          setErrorAndEmit(errorCode, errorDescription);
          return false;
       } else {

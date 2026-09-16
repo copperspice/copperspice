@@ -119,7 +119,7 @@ DEFINEFUNC(BIO_METHOD *, BIO_s_mem, void, DUMMYARG, return nullptr, return)
 DEFINEFUNC3(int, BIO_write, BIO *a, a, const void *b, b, int c, c, return -1, return)
 DEFINEFUNC(int, BN_num_bits, const BIGNUM *a, a, return 0, return)
 
-#ifndef OPENSSL_NO_EC
+#if ! defined(OPENSSL_NO_EC)
    DEFINEFUNC(const EC_GROUP *, EC_KEY_get0_group, const EC_KEY *k, k, return nullptr, return)
    DEFINEFUNC(int, EC_GROUP_get_degree, const EC_GROUP *g, g, return 0, return)
 #endif
@@ -152,7 +152,7 @@ DEFINEFUNC3(int, EVP_PKEY_assign, EVP_PKEY *a, a, int b, b, char *c, c, return -
 DEFINEFUNC2(int, EVP_PKEY_set1_RSA, EVP_PKEY *a, a, RSA *b, b, return -1, return)
 DEFINEFUNC2(int, EVP_PKEY_set1_DSA, EVP_PKEY *a, a, DSA *b, b, return -1, return)
 
-#ifndef OPENSSL_NO_EC
+#if ! defined(OPENSSL_NO_EC)
    DEFINEFUNC2(int, EVP_PKEY_set1_EC_KEY, EVP_PKEY *a, a, EC_KEY *b, b, return -1, return)
 #endif
 
@@ -177,15 +177,17 @@ DEFINEFUNC4(int, OBJ_obj2txt, char *a, a, int b, b, ASN1_OBJECT *c, c, int d, d,
 DEFINEFUNC(int, OBJ_obj2nid, const ASN1_OBJECT *a, a, return NID_undef, return)
 
 #ifdef SSLEAY_MACROS
-DEFINEFUNC6(void *, PEM_ASN1_read_bio, d2i_of_void *a, a, const char *b, b, BIO *c, c, void **d, d,
+   DEFINEFUNC6(void *, PEM_ASN1_read_bio, d2i_of_void *a, a, const char *b, b, BIO *c, c, void **d, d,
       pem_password_cb *e, e, void *f, f, return nullptr, return)
-DEFINEFUNC6(void *, PEM_ASN1_write_bio, d2i_of_void *a, a, const char *b, b, BIO *c, c, void **d, d,
+
+   DEFINEFUNC6(void *, PEM_ASN1_write_bio, d2i_of_void *a, a, const char *b, b, BIO *c, c, void **d, d,
       pem_password_cb *e, e, void *f, f, return nullptr, return)
 #else
+
 DEFINEFUNC4(DSA *, PEM_read_bio_DSAPrivateKey, BIO *a, a, DSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 DEFINEFUNC4(RSA *, PEM_read_bio_RSAPrivateKey, BIO *a, a, RSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 
-#ifndef OPENSSL_NO_EC
+#if ! defined(OPENSSL_NO_EC)
    DEFINEFUNC4(EC_KEY *, PEM_read_bio_ECPrivateKey, BIO *a, a, EC_KEY **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 #endif
 
@@ -194,23 +196,24 @@ DEFINEFUNC7(int, PEM_write_bio_DSAPrivateKey, BIO *a, a, DSA *b, b, const EVP_CI
 DEFINEFUNC7(int, PEM_write_bio_RSAPrivateKey, BIO *a, a, RSA *b, b, const EVP_CIPHER *c, c, unsigned char *d, d,
       int e, e, pem_password_cb *f, f, void *g, g, return 0, return)
 
-#ifndef OPENSSL_NO_EC
-DEFINEFUNC7(int, PEM_write_bio_ECPrivateKey, BIO *a, a, EC_KEY *b, b, const EVP_CIPHER *c, c, unsigned char *d, d,
+#if ! defined(OPENSSL_NO_EC)
+   DEFINEFUNC7(int, PEM_write_bio_ECPrivateKey, BIO *a, a, EC_KEY *b, b, const EVP_CIPHER *c, c, unsigned char *d, d,
       int e, e, pem_password_cb *f, f, void *g, g, return 0, return)
 #endif
 
 #endif   // SSLEAY_MACROS
+
 DEFINEFUNC4(DSA *, PEM_read_bio_DSA_PUBKEY, BIO *a, a, DSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 DEFINEFUNC4(RSA *, PEM_read_bio_RSA_PUBKEY, BIO *a, a, RSA **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 
-#ifndef OPENSSL_NO_EC
+#if ! defined(OPENSSL_NO_EC)
    DEFINEFUNC4(EC_KEY *, PEM_read_bio_EC_PUBKEY, BIO *a, a, EC_KEY **b, b, pem_password_cb *c, c, void *d, d, return nullptr, return)
 #endif
 
 DEFINEFUNC2(int, PEM_write_bio_DSA_PUBKEY, BIO *a, a, DSA *b, b, return 0, return)
 DEFINEFUNC2(int, PEM_write_bio_RSA_PUBKEY, BIO *a, a, RSA *b, b, return 0, return)
 
-#ifndef OPENSSL_NO_EC
+#if ! defined(OPENSSL_NO_EC)
    DEFINEFUNC2(int, PEM_write_bio_EC_PUBKEY, BIO *a, a, EC_KEY *b, b, return 0, return)
 #endif
 
@@ -291,11 +294,8 @@ DEFINEFUNC2(void *, SSL_get_ex_data, const SSL *ssl, ssl, int idx, idx, return n
    DEFINEFUNC2(void, SSL_set_psk_client_callback, SSL *ssl, ssl, q_psk_client_callback_t callback, callback, return, DUMMYARG)
 #endif
 
-
-
-
-#ifndef OPENSSL_NO_SSL3_METHOD
-DEFINEFUNC(const SSL_METHOD *, SSLv3_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
+#if ! defined(OPENSSL_NO_SSL3_METHOD)
+   DEFINEFUNC(const SSL_METHOD *, SSLv3_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
 #endif
 
 DEFINEFUNC(const SSL_METHOD *, TLS_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
@@ -303,7 +303,7 @@ DEFINEFUNC(const SSL_METHOD *, TLSv1_client_method, DUMMYARG, DUMMYARG, return n
 DEFINEFUNC(const SSL_METHOD *, TLSv1_1_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
 DEFINEFUNC(const SSL_METHOD *, TLSv1_2_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
 
-#ifndef OPENSSL_NO_SSL3_METHOD
+#if ! defined(OPENSSL_NO_SSL3_METHOD)
    DEFINEFUNC(const SSL_METHOD *, SSLv3_server_method, DUMMYARG, DUMMYARG, return nullptr, return)
 #endif
 
@@ -319,7 +319,7 @@ DEFINEFUNC(long, X509_get_version, const X509* x, x, return -1, return)
 DEFINEFUNC(ASN1_INTEGER*, X509_get_serialNumber, X509* x, x, return nullptr, return)
 DEFINEFUNC(EVP_PKEY*, X509_get_pubkey, X509* x, x, return nullptr, return)
 
-#ifndef SSLEAY_MACROS
+#if ! defined(SSLEAY_MACROS)
    DEFINEFUNC(X509 *, X509_dup, X509 *a, a, return nullptr, return)
 #endif
 
@@ -364,7 +364,6 @@ DEFINEFUNC2(void, X509_STORE_set_verify_cb, X509_STORE *ctx, ctx, X509_STORE_CTX
       verify_cb, return, DUMMYARG)
 
 DEFINEFUNC2(int, X509_STORE_CTX_set_purpose, X509_STORE_CTX *a, a, int b, b, return -1, return)
-
 DEFINEFUNC(int, X509_STORE_CTX_get_error, X509_STORE_CTX *a, a, return -1, return)
 DEFINEFUNC(int, X509_STORE_CTX_get_error_depth, X509_STORE_CTX *a, a, return -1, return)
 DEFINEFUNC(X509 *, X509_STORE_CTX_get_current_cert, X509_STORE_CTX *a, a, return nullptr, return)
@@ -372,18 +371,18 @@ DEFINEFUNC(STACK_OF(X509) *, X509_STORE_CTX_get_chain, X509_STORE_CTX *a, a, ret
 DEFINEFUNC(X509_STORE_CTX *, X509_STORE_CTX_new, DUMMYARG, DUMMYARG, return nullptr, return)
 
 #ifdef SSLEAY_MACROS
-DEFINEFUNC2(int, i2d_DSAPrivateKey, const DSA *a, a, unsigned char **b, b, return -1, return)
-DEFINEFUNC2(int, i2d_RSAPrivateKey, const RSA *a, a, unsigned char **b, b, return -1, return)
+   DEFINEFUNC2(int, i2d_DSAPrivateKey, const DSA *a, a, unsigned char **b, b, return -1, return)
+   DEFINEFUNC2(int, i2d_RSAPrivateKey, const RSA *a, a, unsigned char **b, b, return -1, return)
 
-#ifndef OPENSSL_NO_EC
-DEFINEFUNC2(int, i2d_ECPrivateKey, const EC_KEY *a, a, unsigned char **b, b, return -1, return)
+#if ! defined(OPENSSL_NO_EC)
+   DEFINEFUNC2(int, i2d_ECPrivateKey, const EC_KEY *a, a, unsigned char **b, b, return -1, return)
 #endif
 
 DEFINEFUNC3(RSA *, d2i_RSAPrivateKey, RSA **a, a, unsigned char **b, b, long c, c, return nullptr, return)
 DEFINEFUNC3(DSA *, d2i_DSAPrivateKey, DSA **a, a, unsigned char **b, b, long c, c, return nullptr, return)
 
-#ifndef OPENSSL_NO_EC
-DEFINEFUNC3(EC_KEY *, d2i_ECPrivateKey, EC_KEY **a, a, unsigned char **b, b, long c, c, return nullptr, return)
+#if ! defined(OPENSSL_NO_EC)
+   DEFINEFUNC3(EC_KEY *, d2i_ECPrivateKey, EC_KEY **a, a, unsigned char **b, b, long c, c, return nullptr, return)
 #endif
 
 #endif   // SSLEAY_MACROS
@@ -398,16 +397,16 @@ DEFINEFUNC3(SSL_SESSION *, d2i_SSL_SESSION, SSL_SESSION **a, a, const unsigned c
       length, return nullptr, return)
 
 #if ! defined(OPENSSL_NO_NEXTPROTONEG)
-DEFINEFUNC6(int, SSL_select_next_proto, unsigned char **out, out, unsigned char *outlen, outlen,
+   DEFINEFUNC6(int, SSL_select_next_proto, unsigned char **out, out, unsigned char *outlen, outlen,
       const unsigned char *in, in, unsigned int inlen, inlen,
       const unsigned char *client, client, unsigned int client_len, client_len, return -1, return)
 
-DEFINEFUNC3(void, SSL_CTX_set_next_proto_select_cb, SSL_CTX *s, s,
+   DEFINEFUNC3(void, SSL_CTX_set_next_proto_select_cb, SSL_CTX *s, s,
       int (*cb) (SSL *ssl, unsigned char **out, unsigned char *outlen, const unsigned char *in,
       unsigned int inlen, void *arg), cb, void *arg, arg, return, DUMMYARG)
 
-DEFINEFUNC3(void, SSL_get0_next_proto_negotiated, const SSL *s, s,
-      const unsigned char **data, data, unsigned *len, len, return, DUMMYARG)
+   DEFINEFUNC3(void, SSL_get0_next_proto_negotiated, const SSL *s, s, const unsigned char **data,
+      data, unsigned *len, len, return, DUMMYARG)
 #endif
 
 DEFINEFUNC(DH *, DH_new, DUMMYARG, DUMMYARG, return nullptr, return)
@@ -415,15 +414,14 @@ DEFINEFUNC(void, DH_free, DH *dh, dh, return, DUMMYARG)
 DEFINEFUNC3(DH *, d2i_DHparams, DH **a, a, const unsigned char **pp, pp, long length, length, return nullptr, return)
 DEFINEFUNC3(BIGNUM *, BN_bin2bn, const unsigned char *s, s, int len, len, BIGNUM *ret, ret, return nullptr, return)
 
-#ifndef OPENSSL_NO_EC
-DEFINEFUNC(EC_KEY *, EC_KEY_dup, const EC_KEY *ec, ec, return nullptr, return)
-DEFINEFUNC(EC_KEY *, EC_KEY_new_by_curve_name, int nid, nid, return nullptr, return)
-DEFINEFUNC(void, EC_KEY_free, EC_KEY *ecdh, ecdh, return, DUMMYARG)
-DEFINEFUNC2(size_t, EC_get_builtin_curves, EC_builtin_curve *r, r, size_t nitems, nitems, return 0, return)
+#if ! defined(OPENSSL_NO_EC)
+   DEFINEFUNC(EC_KEY *, EC_KEY_dup, const EC_KEY *ec, ec, return nullptr, return)
+   DEFINEFUNC(EC_KEY *, EC_KEY_new_by_curve_name, int nid, nid, return nullptr, return)
+   DEFINEFUNC(void, EC_KEY_free, EC_KEY *ecdh, ecdh, return, DUMMYARG)
+   DEFINEFUNC2(size_t, EC_get_builtin_curves, EC_builtin_curve *r, r, size_t nitems, nitems, return 0, return)
 
-DEFINEFUNC(int, EC_curve_nist2nid, const char *name, name, return 0, return)
-
-#endif   // OPENSSL_NO_EC
+   DEFINEFUNC(int, EC_curve_nist2nid, const char *name, name, return 0, return)
+#endif
 
 DEFINEFUNC5(int, PKCS12_parse, PKCS12 *p12, p12, const char *pass, pass, EVP_PKEY **pkey, pkey,
       X509 **cert, cert, STACK_OF(X509) **ca, ca, return 1, return)
@@ -432,17 +430,16 @@ DEFINEFUNC2(PKCS12 *, d2i_PKCS12_bio, BIO *bio, bio, PKCS12 **pkcs12, pkcs12, re
 DEFINEFUNC(void, PKCS12_free, PKCS12 *pkcs12, pkcs12, return, DUMMYARG)
 
 #define RESOLVEFUNC(func) \
-    if (!(_q_##func = _q_PTR_##func(libs.first->resolve(#func)))     \
+    if (! (_q_##func = _q_PTR_##func(libs.first->resolve(#func)))     \
         && !(_q_##func = _q_PTR_##func(libs.second->resolve(#func)))) \
         qsslSocketCannotResolveSymbolWarning(#func);
 
 #define RESOLVE_RENAMED_FUNC(func, funcname) \
-    if (!(_q_##func = _q_PTR_##func(libs.first->resolve(#funcname)))     \
+    if (! (_q_##func = _q_PTR_##func(libs.first->resolve(#funcname)))     \
         && !(_q_##func = _q_PTR_##func(libs.second->resolve(#funcname)))) \
         qsslSocketCannotResolveSymbolWarning(#funcname);
 
 #if ! defined QT_LINKED_OPENSSL
-
 
 #ifdef Q_OS_UNIX
 
@@ -499,7 +496,7 @@ static int dlIterateCallback(struct dl_phdr_info *info, size_t size, void *data)
       QFileInfo fi(path);
       path = fi.absolutePath();
 
-      if (!path.isEmpty()) {
+      if (! path.isEmpty()) {
          paths->insert(path);
       }
    }
@@ -529,6 +526,7 @@ static QStringList libraryPathList()
    paths = QString::fromLatin1(qgetenv("LD_LIBRARY_PATH")).split(':', QStringParser::SkipEmptyParts);
 
 #endif
+
    paths << QString("/lib")   << QString("/usr/lib")   << QString("/usr/local/lib");
    paths << QString("/lib64") << QString("/usr/lib64") << QString("/usr/local/lib64");
    paths << QString("/lib32") << QString("/usr/lib32") << QString("/usr/local/lib32");
@@ -594,6 +592,7 @@ static bool tryToLoadOpenSslWin32Library(QString ssleay32LibName, QString libeay
    }
 
    QSystemLibrary *libeay32 = new QSystemLibrary(libeay32LibName);
+
    if (! libeay32->load(false)) {
       delete ssleay32;
       delete libeay32;
@@ -748,16 +747,14 @@ bool q_resolveOpenSslSymbols()
    static bool symbolsResolved       = false;
    static bool triedToResolveSymbols = false;
 
-#ifndef QT_NO_THREAD
-
-
-#endif
    if (symbolsResolved) {
       return true;
    }
+
    if (triedToResolveSymbols) {
       return false;
    }
+
    triedToResolveSymbols = true;
 
 #ifdef Q_OS_WIN
@@ -800,6 +797,7 @@ bool q_resolveOpenSslSymbols()
 
    RESOLVEFUNC(DSA_new)
    RESOLVEFUNC(DSA_free)
+
    RESOLVEFUNC(ERR_error_string)
    RESOLVEFUNC(ERR_get_error)
 
@@ -832,9 +830,11 @@ bool q_resolveOpenSslSymbols()
    RESOLVEFUNC(EVP_PKEY_free)
    RESOLVEFUNC(EVP_PKEY_get1_DSA)
    RESOLVEFUNC(EVP_PKEY_get1_RSA)
+
 #ifndef OPENSSL_NO_EC
    RESOLVEFUNC(EVP_PKEY_get1_EC_KEY)
 #endif
+
    RESOLVEFUNC(EVP_PKEY_new)
    RESOLVEFUNC(EVP_PKEY_type)
    RESOLVEFUNC(OBJ_nid2sn)
@@ -845,7 +845,7 @@ bool q_resolveOpenSslSymbols()
    RESOLVEFUNC(OBJ_obj2txt)
    RESOLVEFUNC(OBJ_obj2nid)
 
-#ifdef SSLEAY_MACROS   // ### verify
+#ifdef SSLEAY_MACROS
    RESOLVEFUNC(PEM_ASN1_read_bio)
 #else
    RESOLVEFUNC(PEM_read_bio_DSAPrivateKey)
@@ -857,6 +857,7 @@ bool q_resolveOpenSslSymbols()
 
    RESOLVEFUNC(PEM_write_bio_DSAPrivateKey)
    RESOLVEFUNC(PEM_write_bio_RSAPrivateKey)
+
 #ifndef OPENSSL_NO_EC
    RESOLVEFUNC(PEM_write_bio_ECPrivateKey)
 #endif
@@ -1077,7 +1078,6 @@ bool q_resolveOpenSslSymbols()
    return true;
 }
 
-
 #else // ! defined QT_LINKED_OPENSSL
 
 bool q_resolveOpenSslSymbols()
@@ -1087,6 +1087,7 @@ bool q_resolveOpenSslSymbols()
 #endif
    return true;
 }
+
 #endif
 
 QDateTime q_getTimeFromASN1(ASN1_TIME *aTime)

@@ -62,22 +62,9 @@ using STACK = _STACK;
 
 class QSslSocketBackendPrivate : public QSslSocketPrivate
 {
-   Q_DECLARE_PUBLIC(QSslSocket)
-
 public:
    QSslSocketBackendPrivate();
    virtual ~QSslSocketBackendPrivate();
-
-   // SSL context
-   bool initSslContext();
-   void destroySslContext();
-   SSL *ssl;
-
-   BIO *readBio;
-   BIO *writeBio;
-   SSL_SESSION *session;
-
-   QList<QPair<int, int> > errorList;
 
    // Platform specific functions
    void startClientEncryption() override;
@@ -94,12 +81,24 @@ public:
    bool checkSslErrors();
    void storePeerCertificates();
    unsigned int tlsPskClientCallback(const char *hint, char *identity, unsigned int max_identity_len,
-                  unsigned char *psk, unsigned int max_psk_len);
+         unsigned char *psk, unsigned int max_psk_len);
 
 #ifdef Q_OS_WIN
     void fetchCaRootForCert(const QSslCertificate &cert);
     void _q_caRootLoaded(QSslCertificate cert, QSslCertificate trustedRoot) override;
 #endif
+
+
+   QList<QPair<int, int> > errorList;
+
+   // SSL context
+   bool initSslContext();
+   void destroySslContext();
+   SSL *ssl;
+
+   BIO *readBio;
+   BIO *writeBio;
+   SSL_SESSION *session;
 
    static int s_indexForSSLExtraData;    // index used in SSL_get_ex_data to get the matching QSslSocketBackendPrivate
 
@@ -109,7 +108,10 @@ public:
    static QList<QSslError> verify(const QList<QSslCertificate> &certificateChain, const QString &hostName);
    static QString getErrorsFromOpenSsl();
    static bool importPkcs12(QIODevice *device, QSslKey *key, QSslCertificate *cert,
-                  QList<QSslCertificate> *caCertificates, const QByteArray &passPhrase);
+         QList<QSslCertificate> *caCertificates, const QByteArray &passPhrase);
+
+ private:
+   Q_DECLARE_PUBLIC(QSslSocket)
 };
 
 #ifdef Q_OS_WIN

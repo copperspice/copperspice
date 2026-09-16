@@ -88,14 +88,18 @@ QByteArray QSslKeyPrivate::pemFromDer(const QByteArray &der, const QMap<QByteArr
    }
 
    QByteArray extra;
-   if (!headers.isEmpty()) {
+
+   if (! headers.isEmpty()) {
       QMap<QByteArray, QByteArray>::const_iterator it = headers.constEnd();
+
       do {
          --it;
          extra += it.key() + ": " + it.value() + '\n';
       } while (it != headers.constBegin());
+
       extra += '\n';
    }
+
    pem.prepend(pemHeader() + '\n' + extra);
    pem.append(pemFooter() + '\n');
 

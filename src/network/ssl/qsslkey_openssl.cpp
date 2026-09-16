@@ -60,6 +60,7 @@ void QSslKeyPrivate::clear(bool deep)
       if (deep) {
          q_EC_KEY_free(ec);
       }
+
       ec = nullptr;
    }
 #endif
@@ -68,6 +69,7 @@ void QSslKeyPrivate::clear(bool deep)
       if (deep) {
          q_EVP_PKEY_free(opaque);
       }
+
       opaque = nullptr;
    }
 }
@@ -77,19 +79,17 @@ bool QSslKeyPrivate::fromEVP_PKEY(EVP_PKEY *pkey)
    int pkey_type = q_EVP_PKEY_base_id(pkey);
 
    if (pkey_type == EVP_PKEY_RSA) {
-      isNull = false;
+      isNull    = false;
       algorithm = QSsl::Rsa;
-      type = QSsl::PrivateKey;
-
+      type      = QSsl::PrivateKey;
       rsa       = q_EVP_PKEY_get1_RSA(pkey);
 
       return true;
 
    } else if (pkey_type == EVP_PKEY_DSA) {
-      isNull = false;
+      isNull    = false;
       algorithm = QSsl::Dsa;
-      type = QSsl::PrivateKey;
-
+      type      = QSsl::PrivateKey;
       dsa       = q_EVP_PKEY_get1_DSA(pkey);
 
       return true;
@@ -97,10 +97,10 @@ bool QSslKeyPrivate::fromEVP_PKEY(EVP_PKEY *pkey)
 
 #ifndef OPENSSL_NO_EC
    else if (pkey_type == EVP_PKEY_EC) {
-      isNull = false;
+      isNull    = false;
       algorithm = QSsl::Ec;
-      type = QSsl::PrivateKey;
-      ec = q_EC_KEY_dup(q_EVP_PKEY_get1_EC_KEY(pkey));
+      type      = QSsl::PrivateKey;
+      ec        = q_EC_KEY_dup(q_EVP_PKEY_get1_EC_KEY(pkey));
 
       return true;
    }
@@ -128,12 +128,12 @@ void QSslKeyPrivate::decodePem(const QByteArray &pem, const QByteArray &passPhra
 
    clear(deepClear);
 
-   if (!QSslSocket::supportsSsl()) {
+   if (! QSslSocket::supportsSsl()) {
       return;
    }
 
    BIO *bio = q_BIO_new_mem_buf(const_cast<char *>(pem.data()), pem.size());
-   if (!bio) {
+   if (! bio) {
       return;
    }
 
@@ -187,6 +187,7 @@ int QSslKeyPrivate::length() const
       case QSsl::Ec:
          return q_EC_GROUP_get_degree(q_EC_KEY_get0_group(ec));
 #endif
+
       default:
          return -1;
    }
@@ -194,11 +195,12 @@ int QSslKeyPrivate::length() const
 
 QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 {
-   if (!QSslSocket::supportsSsl() || isNull || algorithm == QSsl::Opaque) {
+   if (! QSslSocket::supportsSsl() || isNull || algorithm == QSsl::Opaque) {
       return QByteArray();
    }
 
    BIO *bio = q_BIO_new(q_BIO_s_mem());
+
    if (! bio) {
       return QByteArray();
    }
@@ -207,15 +209,14 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 
    if (algorithm == QSsl::Rsa) {
       if (type == QSsl::PublicKey) {
-         if (!q_PEM_write_bio_RSA_PUBKEY(bio, rsa)) {
+         if (! q_PEM_write_bio_RSA_PUBKEY(bio, rsa)) {
             fail = true;
          }
+
       } else {
-         if (!q_PEM_write_bio_RSAPrivateKey(
-                  bio, rsa,
-                  // the cipher should be selectable in the API:
-                  passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
-                  const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
+         if (! q_PEM_write_bio_RSAPrivateKey(bio, rsa,
+               passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
+               const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
 
             fail = true;
          }
@@ -223,14 +224,14 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 
    } else if (algorithm == QSsl::Dsa) {
       if (type == QSsl::PublicKey) {
-         if (!q_PEM_write_bio_DSA_PUBKEY(bio, dsa)) {
+         if (! q_PEM_write_bio_DSA_PUBKEY(bio, dsa)) {
             fail = true;
          }
 
       } else {
          if (! q_PEM_write_bio_DSAPrivateKey(bio, dsa,
-                  passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
-                  const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
+               passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
+               const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
 
             fail = true;
          }
@@ -245,8 +246,8 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
 
       } else {
          if (! q_PEM_write_bio_ECPrivateKey(bio, ec,
-                  passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
-                  const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
+               passPhrase.isEmpty() ? (const EVP_CIPHER *)nullptr : q_EVP_des_ede3_cbc(),
+               const_cast<uchar *>((const uchar *)passPhrase.data()), passPhrase.size(), nullptr, nullptr)) {
 
             fail = true;
          }
@@ -258,6 +259,7 @@ QByteArray QSslKeyPrivate::toPem(const QByteArray &passPhrase) const
    }
 
    QByteArray pem;
+
    if (! fail) {
       char *data;
       long size = q_BIO_get_mem_data(bio, &data);
@@ -327,10 +329,10 @@ static QByteArray doCrypt(QSslKeyPrivate::Cipher cipher, const QByteArray &data,
    }
 
    q_EVP_CipherInit(ctx, nullptr, reinterpret_cast<const unsigned char *>(key.constData()),
-                    reinterpret_cast<const unsigned char *>(iv.constData()), enc);
+         reinterpret_cast<const unsigned char *>(iv.constData()), enc);
 
    q_EVP_CipherUpdate(ctx, reinterpret_cast<unsigned char *>(output.data()), &len,
-                    reinterpret_cast<const unsigned char *>(data.constData()), data.size());
+         reinterpret_cast<const unsigned char *>(data.constData()), data.size());
 
    q_EVP_CipherFinal(ctx, reinterpret_cast<unsigned char *>(output.data()) + len, &i);
 
