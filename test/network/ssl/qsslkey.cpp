@@ -20,6 +20,8 @@
 #include <qsslkey.h>
 #include <qsslsocket.h>
 
+#include <ssl_test_data.h>
+
 #include <cs_catch2.h>
 
 TEST_CASE("QSslKey traits", "[qsslkey]")
@@ -54,6 +56,36 @@ TEST_CASE("QSslKey assign", "[qsslkey]")
    REQUIRE(key_B.isNull() == true);
 
    REQUIRE(key_A == key_B);
+#endif
+}
+
+TEST_CASE("QSslKey certificate-public-key", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+      return;
+   }
+
+   const QSslCertificate certificate(SslTestData::certificatePem(), QSsl::Pem);
+
+   REQUIRE(certificate.isNull() == false);
+
+   //
+   const QSslKey publicKey = certificate.publicKey();
+
+   REQUIRE(publicKey.isNull() == false);
+
+   REQUIRE(publicKey.algorithm()       == QSsl::Rsa);
+   REQUIRE(publicKey.length()          == 2048);
+   REQUIRE(publicKey.toDer().isEmpty() == false);
+   REQUIRE(publicKey.toPem().isEmpty() == false);
+   REQUIRE(publicKey.type()            == QSsl::PublicKey);
+
+   //
+   const QSslKey roundTrip(publicKey.toDer(), QSsl::Rsa, QSsl::Der, QSsl::PublicKey);
+
+   REQUIRE(roundTrip.isNull() == false);
+   REQUIRE(roundTrip == publicKey);
 #endif
 }
 
@@ -93,7 +125,21 @@ TEST_CASE("QSslKey copy", "[qsslkey]")
 #endif
 }
 
-TEST_CASE("QSslKey data", "[qsslkey]")
+TEST_CASE("QSslKey equality", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+     return;
+   }
+
+   QSslKey key_A;
+   QSslKey key_B;
+
+   REQUIRE(key_A == key_B);
+#endif
+}
+
+TEST_CASE("QSslKey invalid-data", "[qsslkey]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -114,16 +160,53 @@ TEST_CASE("QSslKey data", "[qsslkey]")
 #endif
 }
 
-TEST_CASE("QSslKey equality", "[qsslkey]")
+TEST_CASE("QSslKey swap", "[qsslkey]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
-     return;
+      return;
    }
 
-   QSslKey key_A;
+   QSslKey key_A(SslTestData::privateKeyPem(), QSsl::Rsa, QSsl::Pem, QSsl::PrivateKey);
    QSslKey key_B;
 
-   REQUIRE(key_A == key_B);
+   key_B.swap(key_A);
+
+   REQUIRE(key_A.isNull() == true);
+   REQUIRE(key_B.isNull() == false);
+
+   //
+   key_B.clear();
+
+   REQUIRE(key_B.isNull() == true);
+   REQUIRE(key_B.length() == -1);
+#endif
+}
+
+TEST_CASE("QSslKey valid-RSA", "[qsslkey]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+      return;
+   }
+
+   const QSslKey key(SslTestData::privateKeyPem(), QSsl::Rsa, QSsl::Pem, QSsl::PrivateKey);
+
+   REQUIRE(key.isNull() == false);
+
+   REQUIRE(key.algorithm()       == QSsl::Rsa);
+   REQUIRE(key.length()          == 2048);
+   REQUIRE(key.toDer().isEmpty() == false);
+   REQUIRE(key.toPem().isEmpty() == false);
+   REQUIRE(key.type()            == QSsl::PrivateKey);
+
+   //
+   const QSslKey copy(key);
+   REQUIRE(copy == key);
+
+   //
+   const QSslKey fromDer(key.toDer(), QSsl::Rsa, QSsl::Der, QSsl::PrivateKey);
+   REQUIRE(fromDer.isNull() == false);
+   REQUIRE(fromDer == key);
 #endif
 }
