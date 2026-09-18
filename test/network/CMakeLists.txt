@@ -52,6 +52,7 @@ target_sources(CsNetworkTest
    ${CMAKE_CURRENT_SOURCE_DIR}/../cs_catch2.h
 
    ${CMAKE_CURRENT_SOURCE_DIR}/test_main.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/ssl_test_data.h
 
    ${CMAKE_CURRENT_SOURCE_DIR}/access/qnetwork_reply.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/access/qnetwork_request.cpp
@@ -69,6 +70,7 @@ target_sources(CsNetworkTest
 
    ${CMAKE_CURRENT_SOURCE_DIR}/ssl/qsslcertificate.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/ssl/qsslcipher.cpp
+   ${CMAKE_CURRENT_SOURCE_DIR}/ssl/qsslconfiguration.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/ssl/qsslkey.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/ssl/qsslsocket.cpp
 )
