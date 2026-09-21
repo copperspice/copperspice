@@ -39,15 +39,7 @@ TEST_CASE("QTcpSocket traits", "[qtcpsocket]")
 
 static QTcpSocket * newSocket()
 {
-   QTcpSocket *socket;
-
-#ifdef QT_SSL
-   // path to openSSL library required
-   socket = new QSslSocket;
-#else
-   socket = new QTcpSocket;
-#endif
-
+   QTcpSocket *socket = new QTcpSocket;
    return socket;
 }
 

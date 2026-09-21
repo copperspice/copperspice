@@ -102,7 +102,7 @@ TEST_CASE("QTcpServer dualStack", "[qtcpserver]")
 
    QHostAddress bindAddress;
 
-   printf("Network Dual Stack (test 1 of 3)\n");
+   printf("\nNetwork Dual Stack (test 1 of 3)\n");
 
    {
       QTcpServer server;
@@ -266,8 +266,6 @@ TEST_CASE("QTcpServer maxPendingConnections", "[qtcpserver]")
    socket1.connectToHost(QHostAddress::LocalHost, server.serverPort());
    socket2.connectToHost(QHostAddress::LocalHost, server.serverPort());
    socket3.connectToHost(QHostAddress::LocalHost, server.serverPort());
-
-   printf("Network Max Pending Connections\n");
 
    REQUIRE(server.waitForNewConnection(3000));
 
