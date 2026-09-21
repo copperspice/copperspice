@@ -20,6 +20,9 @@
 #include <qsslsocket.h>
 #include <qsslconfiguration.h>
 #include <qsslcipher.h>
+#include <qsslkey.h>
+
+#include <ssl_test_data.h>
 
 #include <cs_catch2.h>
 
@@ -55,6 +58,56 @@ TEST_CASE("QSslSocket assign", "[qsslsocket]")
 
    REQUIRE(config_B.isNull() == config_A.isNull());
    REQUIRE(config_B.protocol() == config_A.protocol());
+#endif
+}
+
+TEST_CASE("QSslSocket certificate-a", "[qsslsocket]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+      return;
+   }
+
+   const QSslCertificate certificate(SslTestData::certificatePem(), QSsl::Pem);
+   const QSslKey key(SslTestData::privateKeyPem(), QSsl::Rsa, QSsl::Pem, QSsl::PrivateKey);
+
+   REQUIRE(certificate.isNull() == false);
+   REQUIRE(key.isNull() == false);
+
+   //
+   QSslSocket socket;
+
+   REQUIRE(socket.localCertificate().isNull() == true);
+   REQUIRE(socket.privateKey().isNull() == true);
+
+   //
+   socket.setLocalCertificate(certificate);
+   socket.setPrivateKey(key);
+
+   REQUIRE(socket.localCertificate() == certificate);
+   REQUIRE(socket.privateKey() == key);
+#endif
+}
+
+TEST_CASE("QSslSocket certificate-b", "[qsslsocket]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+      return;
+   }
+
+   const QSslCertificate certificate(SslTestData::certificatePem(), QSsl::Pem);
+   REQUIRE(certificate.isNull() == false);
+
+   //
+   QSslSocket socket;
+
+   socket.addCaCertificate(certificate);
+   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate));
+
+   //
+   socket.addCaCertificates(QList<QSslCertificate>() << certificate);
+   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate));
 #endif
 }
 
