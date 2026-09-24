@@ -98,25 +98,6 @@ target_sources(CsGui
    ${CMAKE_CURRENT_SOURCE_DIR}/image/qtiffhandler.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/image/qimage_conversions.cpp
 
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_callback_xs.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_chunk_descr.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_chunk_io.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_chunk_prc.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_chunk_xs.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_cms.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_display.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_dither.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_error.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_filter.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_hlapi.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_jpeg.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_object_prc.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_pixels.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_prop_xs.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_read.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_trace.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_write.c
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng/libmng_zlib.c
    ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/png.c
    ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/pngerror.c
    ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/pngget.c
