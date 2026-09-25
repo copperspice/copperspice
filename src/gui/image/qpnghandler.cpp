@@ -551,6 +551,13 @@ void Q_INTERNAL_WIN_NO_THROW QPngHandlerPrivate::readPngTexts(png_info *info)
 bool Q_INTERNAL_WIN_NO_THROW QPngHandlerPrivate::readPngHeader()
 {
    state = Error;
+
+   QIODevice *dev = q->device();
+
+   if (dev != nullptr && ! dev->isSequential() ) {
+      dev->seek(0);
+   }
+
    png_ptr = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
 
    if (!png_ptr) {
