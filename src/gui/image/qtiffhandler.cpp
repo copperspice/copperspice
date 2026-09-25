@@ -34,6 +34,19 @@ extern "C" {
 #include <tiffio.h>
 }
 
+// turn off tiff libraray messages for unit tests only
+using CsTiffMsgHandler = void (*)(const char *, const char *, va_list);
+
+Q_GUI_EXPORT CsTiffMsgHandler cs_errorTiff(CsTiffMsgHandler bob)
+{
+   return TIFFSetErrorHandler(bob);
+}
+
+Q_GUI_EXPORT CsTiffMsgHandler cs_warningTiff(CsTiffMsgHandler bob)
+{
+   return TIFFSetWarningHandler(bob);
+}
+
 tsize_t qtiffReadProc(thandle_t fd, tdata_t buf, tsize_t size)
 {
    QIODevice *device = static_cast<QTiffHandler *>(fd)->device();
