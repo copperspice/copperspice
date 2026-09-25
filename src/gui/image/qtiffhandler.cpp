@@ -571,10 +571,12 @@ bool QTiffHandler::write(const QImage &image)
       TIFFClose(tiff);
 
    } else {
-      if (!TIFFSetField(tiff, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_RGB)
-         || !TIFFSetField(tiff, TIFFTAG_COMPRESSION, compression == NoCompression ? COMPRESSION_NONE : COMPRESSION_LZW)
-         || !TIFFSetField(tiff, TIFFTAG_SAMPLESPERPIXEL, 4)
-         || !TIFFSetField(tiff, TIFFTAG_BITSPERSAMPLE, 8)) {
+      const uint16_t extraSamples = EXTRASAMPLE_UNASSALPHA;
+
+      if (! TIFFSetField(tiff, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_RGB) ||
+            ! TIFFSetField(tiff, TIFFTAG_COMPRESSION, compression == NoCompression ? COMPRESSION_NONE : COMPRESSION_LZW) ||
+            ! TIFFSetField(tiff, TIFFTAG_SAMPLESPERPIXEL, 4) || ! TIFFSetField(tiff, TIFFTAG_EXTRASAMPLES, 1, &extraSamples) ||
+            ! TIFFSetField(tiff, TIFFTAG_BITSPERSAMPLE, 8)) {
          TIFFClose(tiff);
          return false;
       }
