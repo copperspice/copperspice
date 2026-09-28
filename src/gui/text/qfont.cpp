@@ -125,6 +125,10 @@ bool QFontDef::exactMatch(const QFontDef &other) const
 
 Q_GUI_EXPORT int qt_defaultDpiX()
 {
+   if (QCoreApplication::instance() == nullptr) {
+      return 75;
+   }
+
    if (QCoreApplication::instance()->testAttribute(Qt::AA_Use96Dpi)) {
       return 96;
    }
@@ -143,6 +147,10 @@ Q_GUI_EXPORT int qt_defaultDpiX()
 
 Q_GUI_EXPORT int qt_defaultDpiY()
 {
+   if (QCoreApplication::instance() == nullptr) {
+      return 75;
+   }
+
    if (QCoreApplication::instance()->testAttribute(Qt::AA_Use96Dpi)) {
       return 96;
    }
