@@ -211,6 +211,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm")
       ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/arm/arm_init.c
       ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/arm/filter_neon.S
       ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/arm/filter_neon_intrinsics.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng/arm/palette_neon_intrinsics.c
    )
 endif()
 
