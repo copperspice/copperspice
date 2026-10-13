@@ -61,7 +61,7 @@ if (${JPEG_FOUND})
    )
 else()
    include_directories(
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src
    )
 endif()
 

@@ -154,52 +154,145 @@ target_sources(CsGui
 if (NOT ${JPEG_FOUND})
    target_sources(CsGui
       PRIVATE
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jaricom.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcapimin.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcapistd.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcarith.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jccoefct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jccolor.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcdctmgr.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jchuff.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcinit.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcmainct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcmarker.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcmaster.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcomapi.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcparam.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcprepct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jcsample.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jctrans.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdapimin.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdapistd.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdarith.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdatadst.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdatasrc.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdcoefct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdcolor.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jddctmgr.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdhuff.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdinput.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdmainct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdmarker.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdmaster.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdmerge.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdpostct.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdsample.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jdtrans.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jerror.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jfdctflt.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jfdctfst.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jfdctint.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jidctflt.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jidctfst.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jidctint.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jmemmgr.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jmemnobs.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jquant1.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jquant2.c
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/jutils.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jaricom.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcapimin.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcapistd-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcapistd-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcapistd-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcarith.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jccoefct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jccoefct-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jccolor-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jccolor-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jccolor-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcdctmgr-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcdctmgr-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcdiffct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcdiffct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcdiffct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jclossls-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jclossls-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jclossls-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jchuff.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcicc.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcinit.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jclhuff.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcmainct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcmainct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcmainct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcmarker.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcmaster.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcomapi.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcparam.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jcphuff.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcprepct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcprepct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcprepct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcsample-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcsample-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jcsample-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jctrans.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdapimin.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdapistd-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdapistd-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdapistd-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdarith.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdatadst.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdatasrc.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdcoefct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdcoefct-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdcolor-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdcolor-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdcolor-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jddctmgr-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jddctmgr-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jddiffct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jddiffct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jddiffct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdlossls-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdlossls-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdlossls-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdhuff.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdicc.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdinput.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdlhuff.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdmainct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdmainct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdmainct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdmarker.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdmaster.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdmerge-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdmerge-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdphuff.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdpostct-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdpostct-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdpostct-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdsample-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdsample-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jdsample-16.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jdtrans.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jerror.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jfdctflt.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jfdctfst-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jfdctfst-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jfdctint-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jfdctint-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctflt-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctflt-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctfst-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctfst-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctint-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctint-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctred-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jidctred-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jmemmgr.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jmemnobs.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/jpeg_nbits.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jquant1-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jquant1-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jquant2-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jquant2-12.c
+
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jutils-8.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jutils-12.c
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src/wrapper/jutils-16.c
    )
 endif()
 
