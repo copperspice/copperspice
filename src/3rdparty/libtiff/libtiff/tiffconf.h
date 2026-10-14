@@ -31,43 +31,53 @@
 
 #include <qglobal.h>
 
+#include <stddef.h>
 #include <stdint.h>
 #include <inttypes.h>
 
 /* Signed 16-bit type */
-#define TIFF_INT16_T int16_t
+#undef TIFF_INT16_T
 
 /* Signed 32-bit type */
-#define TIFF_INT32_T int32_t
+#undef TIFF_INT32_T
 
 /* Signed 64-bit type */
-#define TIFF_INT64_T long long
+#undef TIFF_INT64_T
 
 /* Signed 8-bit type */
-#define TIFF_INT8_T int8_t
+#undef TIFF_INT8_T
 
 /* Unsigned 16-bit type */
-#define TIFF_UINT16_T uint16_t
+#undef TIFF_UINT16_T
 
 /* Unsigned 32-bit type */
-#define TIFF_UINT32_T uint32_t
+#undef TIFF_UINT32_T
 
 /* Unsigned 64-bit type */
-#define TIFF_UINT64_T unsigned long long
+#undef TIFF_UINT64_T
 
 /* Unsigned 8-bit type */
-#define TIFF_UINT8_T uint8_t
+#undef TIFF_UINT8_T
 
 /* Signed size type */
 #define TIFF_SSIZE_T intptr_t
 
 /* Compatibility stuff. */
 
-/* Define as 0 or 1 according to the floating point format suported by the
+/* Define as 0 or 1 according to the floating point format supported by the
    machine */
 #define HAVE_IEEEFP 1
 
-/* Set the native cpu bit order (FILLORDER_LSB2MSB or FILLORDER_MSB2LSB) */
+/* The concept of HOST_FILLORDER is broken. Since libtiff 4.5.1
+ * this macro will always be hardcoded to FILLORDER_LSB2MSB on all
+ * architectures, to reflect past long behavior of doing so on x86 architecture.
+ * Note however that the default FillOrder used by libtiff is FILLORDER_MSB2LSB,
+ * as mandated per the TIFF specification.
+ * The influence of HOST_FILLORDER is only when passing the 'H' mode in
+ * TIFFOpen().
+ * You should NOT rely on this macro to decide the CPU endianness!
+ * This macro will be removed in libtiff 4.6
+ */
 #define HOST_FILLORDER FILLORDER_LSB2MSB
 
 /* Native cpu byte order: 1 if big-endian (Motorola) or 0 if little-endian
@@ -82,7 +92,13 @@
 #define CCITT_SUPPORT 1
 
 /* Support JPEG compression (requires IJG JPEG library) */
-/* #undef JPEG_SUPPORT */
+#undef JPEG_SUPPORT
+
+/* Support JBIG compression (requires JBIG-KIT library) */
+#undef JBIG_SUPPORT
+
+/* Support LERC compression */
+#undef LERC_SUPPORT
 
 /* Support LogLuv high dynamic range encoding */
 #define LOGLUV_SUPPORT 1
@@ -93,9 +109,9 @@
 /* Support NeXT 2-bit RLE algorithm */
 #define NEXT_SUPPORT 1
 
-/* Support Old JPEG compresson (read contrib/ojpeg/README first! Compilation
+/* Support Old JPEG compression (read contrib/ojpeg/README first! Compilation
    fails with unpatched IJG JPEG library) */
-/* #undef OJPEG_SUPPORT */
+#undef OJPEG_SUPPORT
 
 /* Support Macintosh PackBits algorithm */
 #define PACKBITS_SUPPORT 1
@@ -109,8 +125,11 @@
 /* Support Deflate compression */
 #define ZIP_SUPPORT 1
 
+/* Support libdeflate enhanced compression */
+#undef LIBDEFLATE_SUPPORT
+
 /* Support strip chopping (whether or not to convert single-strip uncompressed
-   images to mutiple strips of ~8Kb to reduce memory usage) */
+   images to multiple strips of ~8Kb to reduce memory usage) */
 #define STRIPCHOP_DEFAULT TIFF_STRIPCHOP
 
 /* Enable SubIFD tag (330) support */
@@ -141,3 +160,4 @@
 #define IPTC_SUPPORT
 
 #endif /* _TIFFCONF_ */
+
