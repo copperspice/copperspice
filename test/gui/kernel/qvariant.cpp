@@ -30,7 +30,7 @@ TEST_CASE("QVariant convert_color", "[qvariant_gui]")
 
    QVariant data = QString("blue");
 
-   REQUIRE(data.isValid());
+   REQUIRE(data.isValid() == true);
    REQUIRE(data.type() == QVariant::String);
 
    SECTION ("bool") {

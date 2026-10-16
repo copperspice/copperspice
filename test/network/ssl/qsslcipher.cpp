@@ -120,7 +120,6 @@ TEST_CASE("QSslCipher name", "[qsslcipher]")
      return;
    }
 
-   //
    QSslCipher cipher;
 
    REQUIRE(cipher.name().isEmpty() == true);
@@ -129,6 +128,7 @@ TEST_CASE("QSslCipher name", "[qsslcipher]")
    cipher = QSslCipher("INVALID-CIPHER-NAME");
 
    REQUIRE(cipher.isNull() == true);
+   REQUIRE(cipher.name().isEmpty() == true);
 #endif
 }
 
@@ -149,7 +149,6 @@ TEST_CASE("QSslCipher supported-ciphers", "[qsslcipher]")
    REQUIRE(cipher_A.isNull() == false);
    REQUIRE(cipher_A.name().isEmpty() == false);
    REQUIRE(cipher_A.protocolString().isEmpty() == false);
-
    REQUIRE(cipher_A.supportedBits() > 0);
    REQUIRE(cipher_A.usedBits() <= cipher_A.supportedBits());
    REQUIRE(cipher_A.usedBits() > 0);

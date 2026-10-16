@@ -179,15 +179,16 @@ TEST_CASE("QSslCertificate subject-information", "[qsslcertificate]")
 
    const QSslCertificate certificate(SslTestData::certificatePem(), QSsl::Pem);
 
-   REQUIRE(certificate.subjectInfo(QSslCertificate::CommonName).contains("catch2.test"));
-   REQUIRE(certificate.subjectInfo(QSslCertificate::Organization).contains("CopperSpice Test"));
+   REQUIRE(certificate.subjectInfo(QSslCertificate::CommonName).contains("catch2.test") == true);
+   REQUIRE(certificate.subjectInfo(QSslCertificate::Organization).contains("CopperSpice Test") == true);
 
    REQUIRE(certificate.effectiveDate().isValid() == true);
    REQUIRE(certificate.expiryDate().isValid() == true);
    REQUIRE(certificate.isNull() == false);
    REQUIRE(certificate.isSelfSigned() == true);
-   REQUIRE(certificate.issuerInfo(QSslCertificate::CommonName).contains("catch2.test"));
+   REQUIRE(certificate.issuerInfo(QSslCertificate::CommonName).contains("catch2.test") == true);
    REQUIRE(certificate.publicKey().isNull() == false);
+
    REQUIRE(certificate.serialNumber().isEmpty() == false);
    REQUIRE(certificate.version().isEmpty() == false);
 

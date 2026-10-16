@@ -177,7 +177,7 @@ TEST_CASE("QUrl mailto", "[qurl]")
    QUrl data("mailto:user@example.com");
 
    REQUIRE(data.scheme() == "mailto");
-   REQUIRE(data.host().isEmpty());
+   REQUIRE(data.host().isEmpty() == true);
    REQUIRE(data.path() == "user@example.com");
 }
 
@@ -230,7 +230,7 @@ TEST_CASE("QUrl query", "[qurl]")
    QUrl data("http://example.com");
    data.setQuery("a=1&b=2");
 
-   REQUIRE(data.hasQuery());
+   REQUIRE(data.hasQuery() == true);
    REQUIRE(data.query() == "a=1&b=2");
 
    data.setQuery(QString());
@@ -241,8 +241,8 @@ TEST_CASE("QUrl query", "[qurl]")
 
    REQUIRE(data.hasQuery());
 
-   REQUIRE(data.query().contains("q=test"));
-   REQUIRE(data.query().contains("n=10"));
+   REQUIRE(data.query().contains("q=test") == true);
+   REQUIRE(data.query().contains("n=10") == true);
 }
 
 TEST_CASE("QUrl resolved", "[qurl]") {

@@ -103,11 +103,11 @@ TEST_CASE("QSslSocket certificate-b", "[qsslsocket]")
    QSslSocket socket;
 
    socket.addCaCertificate(certificate);
-   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate));
+   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate) == true);
 
    //
    socket.addCaCertificates(QList<QSslCertificate>() << certificate);
-   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate));
+   REQUIRE(socket.sslConfiguration().caCertificates().contains(certificate) == true);
 #endif
 }
 
@@ -166,6 +166,8 @@ TEST_CASE("QSslSocket constructor", "[qsslsocket]")
 
    QSslSocket socket;
 
+   REQUIRE(socket.bytesToWrite() == 0);
+   REQUIRE(socket.error() == QAbstractSocket::UnknownSocketError);
    REQUIRE(socket.isEncrypted() == false);
    REQUIRE(socket.isOpen() == false);
    REQUIRE(socket.mode() == QSslSocket::UnencryptedMode);

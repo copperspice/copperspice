@@ -71,10 +71,10 @@ TEST_CASE("QTcpServer clientServerLoop", "[qtcpserver]")
    }
 
    client.connectToHost(serverAddress, server.serverPort());
-   REQUIRE(client.waitForConnected(5000));
+   REQUIRE(client.waitForConnected(5000) == true);
 
-   REQUIRE(server.waitForNewConnection(5000));
-   REQUIRE(server.hasPendingConnections());
+   REQUIRE(server.waitForNewConnection(5000) == true);
+   REQUIRE(server.hasPendingConnections() == true);
 
    QTcpSocket *socket = server.nextPendingConnection();
    REQUIRE(socket != nullptr);
@@ -82,7 +82,7 @@ TEST_CASE("QTcpServer clientServerLoop", "[qtcpserver]")
    REQUIRE(socket->write("Hello client\n", 13) == 13);
    socket->flush();
 
-   REQUIRE(client.waitForReadyRead(5000));
+   REQUIRE(client.waitForReadyRead(5000) == true);
 
    QByteArray data = client.readAll();
    REQUIRE(data == "Hello client\n");
@@ -90,7 +90,7 @@ TEST_CASE("QTcpServer clientServerLoop", "[qtcpserver]")
    REQUIRE(client.write("Nice to see you Server\n", 23) == 23);
    client.flush();
 
-   REQUIRE(socket->waitForReadyRead(5000));
+   REQUIRE(socket->waitForReadyRead(5000) == true);
 
    data = socket->readAll();
    REQUIRE(data == "Nice to see you Server\n");
@@ -111,7 +111,7 @@ TEST_CASE("QTcpServer dualStack", "[qtcpserver]")
 
       bindAddress = QHostAddress::Any;
 
-      REQUIRE(server.listen(bindAddress));
+      REQUIRE(server.listen(bindAddress) == true);
 
       v4client.connectToHost(QHostAddress::LocalHost,     server.serverPort());
       v6client.connectToHost(QHostAddress::LocalHostIPv6, server.serverPort());
@@ -129,7 +129,7 @@ TEST_CASE("QTcpServer dualStack", "[qtcpserver]")
 
       bindAddress = QHostAddress::AnyIPv4;
 
-      REQUIRE(server.listen(bindAddress));
+      REQUIRE(server.listen(bindAddress) == true);
 
       v4client.connectToHost(QHostAddress::LocalHost,     server.serverPort());
       v6client.connectToHost(QHostAddress::LocalHostIPv6, server.serverPort());
@@ -147,7 +147,7 @@ TEST_CASE("QTcpServer dualStack", "[qtcpserver]")
 
       bindAddress = QHostAddress::AnyIPv6;
 
-      REQUIRE(server.listen(bindAddress));
+      REQUIRE(server.listen(bindAddress) == true);
 
       v4client.connectToHost(QHostAddress::LocalHost,     server.serverPort());
       v6client.connectToHost(QHostAddress::LocalHostIPv6, server.serverPort());
@@ -178,8 +178,9 @@ TEST_CASE("QTcpServer ipv6Server", "[qtcpserver]")
       REQUIRE(server.hasPendingConnections() == true);
 
       QTcpSocket *serverSocket = nullptr;
+      serverSocket = server.nextPendingConnection();
 
-      REQUIRE((serverSocket = server.nextPendingConnection()));
+      REQUIRE(serverSocket != nullptr);
 
       serverSocket->close();
       delete serverSocket;
@@ -267,7 +268,7 @@ TEST_CASE("QTcpServer maxPendingConnections", "[qtcpserver]")
    socket2.connectToHost(QHostAddress::LocalHost, server.serverPort());
    socket3.connectToHost(QHostAddress::LocalHost, server.serverPort());
 
-   REQUIRE(server.waitForNewConnection(3000));
+   REQUIRE(server.waitForNewConnection(3000) == true);
 
    REQUIRE(server.hasPendingConnections()  == true);
    REQUIRE(server.nextPendingConnection()  != nullptr);

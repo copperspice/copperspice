@@ -34,7 +34,7 @@ TEST_CASE("QCssParser parse_color", "[qcssparser]")
       QCss::Parser parser(css);
 
       QCss::Declaration decl;
-      REQUIRE(parser.parseNextDeclaration(&decl));
+      REQUIRE(parser.parseNextDeclaration(&decl) == true);
 
       REQUIRE(decl.d->property == "color");
       REQUIRE(decl.d->values.count() == 1);
@@ -52,7 +52,7 @@ TEST_CASE("QCssParser parse_color", "[qcssparser]")
       QCss::Parser parser(css);
 
       QCss::Declaration decl;
-      REQUIRE(parser.parseNextDeclaration(&decl));
+      REQUIRE(parser.parseNextDeclaration(&decl) == true);
 
       REQUIRE(decl.d->property == "color");
       REQUIRE(decl.d->values.count() == 1);
@@ -70,7 +70,7 @@ TEST_CASE("QCssParser parse_color", "[qcssparser]")
       QCss::Parser parser(css);
       QCss::Declaration decl;
 
-      REQUIRE(parser.parseNextDeclaration(&decl));
+      REQUIRE(parser.parseNextDeclaration(&decl) == true);
 
       const QColor actualColor = decl.colorValue();
       REQUIRE(expectedColor.isValid() == actualColor.isValid());
@@ -84,7 +84,7 @@ TEST_CASE("QCssParser parse_color", "[qcssparser]")
       QCss::Parser parser(css);
       QCss::Declaration decl;
 
-      REQUIRE(parser.parseNextDeclaration(&decl));
+      REQUIRE(parser.parseNextDeclaration(&decl) == true);
 
       const QColor actualColor = decl.colorValue();
       REQUIRE(expectedColor.isValid() == actualColor.isValid());
@@ -98,7 +98,7 @@ TEST_CASE("QCssParser parse_color", "[qcssparser]")
       QCss::Parser parser(css);
       QCss::Declaration decl;
 
-      REQUIRE(parser.parseNextDeclaration(&decl));
+      REQUIRE(parser.parseNextDeclaration(&decl) == true);
 
       const QColor actualColor = decl.colorValue();
       REQUIRE(expectedColor.isValid() == actualColor.isValid());

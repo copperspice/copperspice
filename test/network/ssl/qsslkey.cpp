@@ -115,13 +115,14 @@ TEST_CASE("QSslKey copy", "[qsslkey]")
      return;
    }
 
-   QSslKey key_A;
+   const QSslKey key_A(SslTestData::privateKeyPem(), QSsl::Rsa, QSsl::Pem, QSsl::PrivateKey);
    QSslKey key_B(key_A);
 
-   REQUIRE(key_A.isNull() == true);
-   REQUIRE(key_B.isNull() == true);
+   REQUIRE(key_A.isNull() == false);
+   REQUIRE(key_B.isNull() == false);
 
    REQUIRE(key_A == key_B);
+   REQUIRE(key_A.handle() == key_B.handle());
 #endif
 }
 
@@ -201,12 +202,12 @@ TEST_CASE("QSslKey valid-RSA", "[qsslkey]")
    REQUIRE(key.type()            == QSsl::PrivateKey);
 
    //
-   const QSslKey copy(key);
-   REQUIRE(copy == key);
+   const QByteArray der = key.toDer();
+   REQUIRE(der.isEmpty() == false);
 
-   //
    const QSslKey fromDer(key.toDer(), QSsl::Rsa, QSsl::Der, QSsl::PrivateKey);
    REQUIRE(fromDer.isNull() == false);
+   REQUIRE(fromDer.length() == 2048);
    REQUIRE(fromDer == key);
 #endif
 }
