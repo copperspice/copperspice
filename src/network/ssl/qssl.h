@@ -58,10 +58,12 @@ enum SslProtocol {
    TlsV1_1,
    TlsV1_2,
    TlsV1SslV3,
+   TlsV1_3,
 
    TlsV1_0_OrLater,
    TlsV1_1_OrLater,
    TlsV1_2_OrLater,
+   TlsV1_3_OrLater,
 
    AnyProtocol,
    SecureProtocols,
