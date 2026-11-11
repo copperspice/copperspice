@@ -139,6 +139,10 @@ QSslCipher QSslSocketBackendPrivate::QSslCipher_from_SSL_CIPHER(SSL_CIPHER *ciph
 
       } else if (protoString == "TLSv1.2") {
          ciph.d->protocol = QSsl::TlsV1_2;
+
+      } else if (protoString == "TLSv1.3") {
+         ciph.d->protocol = QSsl::TlsV1_3;
+
       }
 
       if (descriptionList.at(2).startsWith("Kx=")) {
@@ -230,6 +234,9 @@ long QSslSocketBackendPrivate::setupOpenSslOptions(QSsl::SslProtocol protocol, Q
 
    } else if (protocol == QSsl::TlsV1_2_OrLater) {
       options = SSL_OP_ALL | SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3 | SSL_OP_NO_TLSv1 | SSL_OP_NO_TLSv1_1;
+
+   } else if (protocol == QSsl::TlsV1_3_OrLater) {
+      options = SSL_OP_ALL | SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3 | SSL_OP_NO_TLSv1 | SSL_OP_NO_TLSv1_1 | SSL_OP_NO_TLSv1_2;
 
    } else {
       options = SSL_OP_ALL;
@@ -1622,6 +1629,9 @@ QSsl::SslProtocol QSslSocketBackendPrivate::sessionProtocol() const
 
       case 0x303:
          return QSsl::TlsV1_2;
+
+      case 0x304:
+         return QSsl::TlsV1_3;
    }
 
    return QSsl::UnknownProtocol;
