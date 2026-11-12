@@ -534,4 +534,12 @@ void q_SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data, 
 class QDateTime;
 QDateTime q_getTimeFromASN1(ASN1_TIME *aTime);
 
+inline int q_SSL_CTX_set_min_proto_version(SSL_CTX *a, int b) {
+   return q_SSL_CTX_ctrl(a, SSL_CTRL_SET_MIN_PROTO_VERSION, b, nullptr);
+}
+
+inline int q_SSL_CTX_set_max_proto_version(SSL_CTX *a, int b) {
+   return q_SSL_CTX_ctrl(a, SSL_CTRL_SET_MAX_PROTO_VERSION, b, nullptr);
+}
+
 #endif
