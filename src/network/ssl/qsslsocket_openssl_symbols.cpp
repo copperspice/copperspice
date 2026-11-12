@@ -298,19 +298,13 @@ DEFINEFUNC2(void *, SSL_get_ex_data, const SSL *ssl, ssl, int idx, idx, return n
    DEFINEFUNC(const SSL_METHOD *, SSLv3_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
 #endif
 
-DEFINEFUNC(const SSL_METHOD *, TLS_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_1_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_2_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
 
 #if ! defined(OPENSSL_NO_SSL3_METHOD)
    DEFINEFUNC(const SSL_METHOD *, SSLv3_server_method, DUMMYARG, DUMMYARG, return nullptr, return)
 #endif
 
-DEFINEFUNC(const SSL_METHOD *, TLS_server_method,     DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_server_method,   DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_1_server_method, DUMMYARG, DUMMYARG, return nullptr, return)
-DEFINEFUNC(const SSL_METHOD *, TLSv1_2_server_method, DUMMYARG, DUMMYARG, return nullptr, return)
+DEFINEFUNC(const SSL_METHOD *, TLS_client_method, DUMMYARG, DUMMYARG, return nullptr, return)
+DEFINEFUNC(const SSL_METHOD *, TLS_server_method, DUMMYARG, DUMMYARG, return nullptr, return)
 
 DEFINEFUNC3(int, SSL_write, SSL *a, a, const void *b, b, int c, c, return -1, return)
 DEFINEFUNC2(int, X509_cmp, X509 *a, a, X509 *b, b, return -1, return)
@@ -961,20 +955,13 @@ bool q_resolveOpenSslSymbols()
    RESOLVEFUNC(SSLv3_client_method)
 #endif
 
-   RESOLVEFUNC(TLS_client_method)
-   RESOLVEFUNC(TLSv1_client_method)
-
-   RESOLVEFUNC(TLSv1_1_client_method)
-   RESOLVEFUNC(TLSv1_2_client_method)
 
 #ifndef OPENSSL_NO_SSL3_METHOD
    RESOLVEFUNC(SSLv3_server_method)
 #endif
 
+   RESOLVEFUNC(TLS_client_method)
    RESOLVEFUNC(TLS_server_method)
-   RESOLVEFUNC(TLSv1_server_method)
-   RESOLVEFUNC(TLSv1_1_server_method)
-   RESOLVEFUNC(TLSv1_2_server_method)
 
    RESOLVEFUNC(X509_digest)
    RESOLVEFUNC(X509_get_version)
