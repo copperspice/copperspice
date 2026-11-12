@@ -91,59 +91,65 @@ QSslContext *QSslContext::fromConfiguration(QSslSocket::SslMode mode,
 init_context:
    switch (sslContext->sslConfiguration.protocol()) {
 
-      case QSsl::SslV2:
-#ifndef OPENSSL_NO_SSL2
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
-
-#else
-         // SSL 2 not supported by the system, but chosen deliberately -> error
-         sslContext->ctx = nullptr;
-         unsupportedProtocol = true;
-#endif
-         break;
-
-      case QSsl::SslV3:
-#ifndef OPENSSL_NO_SSL3_METHOD
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
-
-#else
-         // SSL 3 not supported by the system, but chosen deliberately -> error
-         sslContext->ctx = nullptr;
-         unsupportedProtocol = true;
-#endif
-         break;
-
-      case QSsl::SecureProtocols:
-
-      // SSLv2 and SSLv3 will be disabled by SSL options
-      // But we need q_SSLv23_server_method() otherwise AnyProtocol will be unable to connect on Win32
-      case QSsl::TlsV1SslV3:
-
-      // SSLv2 will will be disabled by SSL options
-      case QSsl::AnyProtocol:
-
-      default:
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
-         break;
-
       case QSsl::TlsV1_0:
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLSv1_client_method() : q_TLSv1_server_method());
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_VERSION);
+         q_SSL_CTX_set_max_proto_version(sslContext->ctx, TLS1_VERSION);
+
          break;
 
       case QSsl::TlsV1_1:
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLSv1_1_client_method() : q_TLSv1_1_server_method());
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_1_VERSION);
+         q_SSL_CTX_set_max_proto_version(sslContext->ctx, TLS1_1_VERSION);
+
          break;
 
       case QSsl::TlsV1_2:
-         sslContext->ctx = q_SSL_CTX_new(client ? q_TLSv1_2_client_method() : q_TLSv1_2_server_method());
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_2_VERSION);
+         q_SSL_CTX_set_max_proto_version(sslContext->ctx, TLS1_2_VERSION);
+
+         break;
+
+      case QSsl::TlsV1_3:
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_3_VERSION);
+         q_SSL_CTX_set_max_proto_version(sslContext->ctx, TLS1_3_VERSION);
+
          break;
 
       case QSsl::TlsV1_0_OrLater:
          sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_VERSION);
+
          break;
 
       case QSsl::TlsV1_1_OrLater:
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_1_VERSION);
+
+         break;
+
       case QSsl::TlsV1_2_OrLater:
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_2_VERSION);
+
+         break;
+
+      case QSsl::TlsV1_3_OrLater:
+         sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
+         q_SSL_CTX_set_min_proto_version(sslContext->ctx, TLS1_3_VERSION);
+
+         break;
+
+      case QSsl::SecureProtocols:
+         [[fallthrough]];
+
+      case QSsl::AnyProtocol:
+         [[fallthrough]];
+
+      default:
          sslContext->ctx = q_SSL_CTX_new(client ? q_TLS_client_method() : q_TLS_server_method());
          break;
    }
