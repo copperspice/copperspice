@@ -76,14 +76,7 @@ static bool qt_setSessionProtocol(SSLContextRef context, const QSslConfiguration
 
    OSStatus err = noErr;
 
-   if (configuration.protocol == QSsl::SslV3) {
-      err = SSLSetProtocolVersionMin(context, kSSLProtocol3);
-
-      if (err == noErr) {
-         err = SSLSetProtocolVersionMax(context, kSSLProtocol3);
-      }
-
-   } else if (configuration.protocol == QSsl::TlsV1_0) {
+   if (configuration.protocol == QSsl::TlsV1_0) {
       err = SSLSetProtocolVersionMin(context, kTLSProtocol1);
 
       if (err == noErr) {
@@ -104,15 +97,13 @@ static bool qt_setSessionProtocol(SSLContextRef context, const QSslConfiguration
          err = SSLSetProtocolVersionMax(context, kTLSProtocol12);
       }
 
+   } else if (configuration.protocol == QSsl::TlsV1_3) {
+     qWarning("SecureTransport does not support TLS 1.3");
+     return false;
+
    } else if (configuration.protocol == QSsl::AnyProtocol) {
-      // kSSLProtocol3, since kSSLProtocol2 is disabled:
-      err = SSLSetProtocolVersionMin(context, kSSLProtocol3);
+      // kSSLProtocol3, since kSSLProtocol2 is disabled
 
-      if (err == noErr) {
-         err = SSLSetProtocolVersionMax(context, kTLSProtocol12);
-      }
-
-   } else if (configuration.protocol == QSsl::TlsV1SslV3) {
       err = SSLSetProtocolVersionMin(context, kSSLProtocol3);
 
       if (err == noErr) {
@@ -146,6 +137,11 @@ static bool qt_setSessionProtocol(SSLContextRef context, const QSslConfiguration
       if (err == noErr) {
          err = SSLSetProtocolVersionMax(context, kTLSProtocol12);
       }
+
+   } else if (configuration.protocol == QSsl::TlsV1_3_OrLater) {
+     qWarning("SecureTransport does not support TLS 1.3");
+     return false;
+
    } else {
       return false;
    }
@@ -164,10 +160,7 @@ static bool qt_setSessionProtocolOSX(SSLContextRef context, const QSslConfigurat
       return false;
    }
 
-   if (configuration.protocol == QSsl::SslV3) {
-      err = SSLSetProtocolVersion(context, kSSLProtocol3Only);
-
-   } else if (configuration.protocol == QSsl::TlsV1_0) {
+   if (configuration.protocol == QSsl::TlsV1_0) {
       err = SSLSetProtocolVersion(context, kTLSProtocol1Only);
 
    } else if (configuration.protocol == QSsl::TlsV1_1) {
@@ -176,22 +169,9 @@ static bool qt_setSessionProtocolOSX(SSLContextRef context, const QSslConfigurat
    } else if (configuration.protocol == QSsl::TlsV1_2) {
       err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
 
-   } else if (configuration.protocol == QSsl::AnyProtocol) {
-      err = SSLSetProtocolVersionEnabled(context, kSSLProtocolAll, true);
-
-   } else if (configuration.protocol == QSsl::TlsV1SslV3) {
-      err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
-
-      if (err == noErr) {
-         err = SSLSetProtocolVersionEnabled(context, kSSLProtocol3, true);
-      }
-
-   } else if (configuration.protocol == QSsl::SecureProtocols) {
-      err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
-
-      if (err == noErr) {
-         err = SSLSetProtocolVersionEnabled(context, kTLSProtocol1, true);
-      }
+   } else if (configuration.protocol == QSsl::TlsV1_3) {
+     qWarning("SecureTransport does not support TLS 1.3");
+     return false;
 
    } else if (configuration.protocol == QSsl::TlsV1_0_OrLater) {
       err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
@@ -209,6 +189,22 @@ static bool qt_setSessionProtocolOSX(SSLContextRef context, const QSslConfigurat
 
    } else if (configuration.protocol == QSsl::TlsV1_2_OrLater) {
       err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
+
+
+   } else if (configuration.protocol == QSsl::TlsV1_3_OrLater) {
+     qWarning("SecureTransport does not support TLS 1.3");
+     return false;
+
+   } else if (configuration.protocol == QSsl::AnyProtocol) {
+      err = SSLSetProtocolVersionEnabled(context, kSSLProtocolAll, true);
+
+
+   } else if (configuration.protocol == QSsl::SecureProtocols) {
+      err = SSLSetProtocolVersionEnabled(context, kTLSProtocol12, true);
+
+      if (err == noErr) {
+         err = SSLSetProtocolVersionEnabled(context, kTLSProtocol1, true);
+      }
 
    } else {
 
@@ -1062,18 +1058,8 @@ bool QSslSocketBackendPrivate::setSessionProtocol()
 {
    Q_ASSERT_X(context, "QSslSocketBackendPrivate::setSessionProtocol()", "Invalid SSL context (null)");
 
-   // QSsl::SslV2 == kSSLProtocol2 is disabled in secure transport and
-   // always fails with errSSLIllegalParam:
-   // if (version < MINIMUM_STREAM_VERSION || version > MAXIMUM_STREAM_VERSION)
-   //     return errSSLIllegalParam;
-   // where MINIMUM_STREAM_VERSION is SSL_Version_3_0, MAXIMUM_STREAM_VERSION is TLS_Version_1_2.
-
-   if (configuration.protocol == QSsl::SslV2) {
-
-#if defined(CS_SHOW_DEBUG_NETWORK)
-      qDebug() << "protocol QSsl::SslV2 is disabled";
-#endif
-
+   if (configuration.protocol == QSsl::TlsV1_3 ||  configuration.protocol == QSsl::TlsV1_3_OrLater) {
+      qWarning("SecureTransport does not support TLS 1.3");
       return false;
    }
 
@@ -1091,11 +1077,21 @@ bool QSslSocketBackendPrivate::canIgnoreTrustVerificationFailure() const
 bool QSslSocketBackendPrivate::verifySessionProtocol() const
 {
    bool protocolOk = false;
-   if (configuration.protocol == QSsl::AnyProtocol) {
-      protocolOk = true;
 
-   } else if (configuration.protocol == QSsl::TlsV1SslV3) {
-      protocolOk = (sessionProtocol() >= QSsl::SslV3);
+   if (configuration.protocol == QSsl::TlsV1_0_OrLater) {
+      protocolOk = (sessionProtocol() >= QSsl::TlsV1_0);
+
+   } else if (configuration.protocol == QSsl::TlsV1_1_OrLater) {
+      protocolOk = (sessionProtocol() >= QSsl::TlsV1_1);
+
+   } else if (configuration.protocol == QSsl::TlsV1_2_OrLater) {
+      protocolOk = (sessionProtocol() >= QSsl::TlsV1_2);
+
+   } else if (configuration.protocol == QSsl::TlsV1_3_OrLater) {
+      protocolOk = (sessionProtocol() >= QSsl::TlsV1_3);
+
+   } else if (configuration.protocol == QSsl::AnyProtocol) {
+      protocolOk = true;
 
    } else if (configuration.protocol == QSsl::SecureProtocols) {
       protocolOk = (sessionProtocol() >= QSsl::TlsV1_0);
