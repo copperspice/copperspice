@@ -801,7 +801,7 @@ void QSslSocketBackendPrivate::transmit()
             }
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::transmit: encrypted" << writtenBytes << "bytes";
+            qDebug() << "QSslSocketBackendPrivate::transmit() Encrypted" << writtenBytes << "bytes";
 #endif
 
             writeBuffer.free(writtenBytes);
@@ -837,7 +837,7 @@ void QSslSocketBackendPrivate::transmit()
          qint64 actualWritten = plainSocket->write(data.constData(), encryptedBytesRead);
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-         qDebug() << "QSslSocketBackendPrivate::transmit: wrote" << encryptedBytesRead
+         qDebug() << "QSslSocketBackendPrivate::transmit() Wrote" << encryptedBytesRead
                   << "encrypted bytes to the socket" << actualWritten << "actual.";
 #endif
 
@@ -893,13 +893,13 @@ void QSslSocketBackendPrivate::transmit()
       if (!connectionEncrypted) {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-         qDebug() << "QSslSocketBackendPrivate::transmit: testing encryption";
+         qDebug() << "QSslSocketBackendPrivate::transmit() Testing encryption";
 #endif
 
          if (startHandshake()) {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::transmit: encryption established";
+            qDebug() << "QSslSocketBackendPrivate::transmit() Encryption established";
 #endif
             connectionEncrypted = true;
             transmitting = true;
@@ -907,7 +907,7 @@ void QSslSocketBackendPrivate::transmit()
          } else if (plainSocket->state() != QAbstractSocket::ConnectedState) {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::transmit: connection lost";
+            qDebug() << "QSslSocketBackendPrivate::transmit() Connection lost";
 #endif
             break;
 
@@ -918,7 +918,7 @@ void QSslSocketBackendPrivate::transmit()
          } else {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::transmit: encryption not done yet";
+            qDebug() << "QSslSocketBackendPrivate::transmit() Encryption has not been done yet";
 #endif
          }
       }
@@ -942,7 +942,7 @@ void QSslSocketBackendPrivate::transmit()
          if ((readBytes = q_SSL_read(ssl, data.data(), data.size())) > 0) {
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::transmit: decrypted" << readBytes << "bytes";
+            qDebug() << "QSslSocketBackendPrivate::transmit() Decrypted" << readBytes << "bytes";
 #endif
             char *ptr = buffer.reserve(readBytes);
             ::memcpy(ptr, data.data(), readBytes);
@@ -966,12 +966,12 @@ void QSslSocketBackendPrivate::transmit()
             case SSL_ERROR_ZERO_RETURN:
                // remote host closed the connection
 #if defined(CS_SHOW_DEBUG_NETWORK)
-               qDebug() << "QSslSocketBackendPrivate::transmit: remote disconnect";
+               qDebug() << "QSslSocketBackendPrivate::transmit() Remote disconnect";
 #endif
                shutdown = true;    // the other side shut down, make sure we do not send shutdown
 
                // ourselves
-               q->setErrorString(QSslSocket::tr("The TLS/SSL connection has been closed"));
+               q->setErrorString(QSslSocket::tr("TLS/SSL connection has been closed"));
                q->setSocketError(QAbstractSocket::RemoteHostClosedError);
                emit q->error(QAbstractSocket::RemoteHostClosedError);
 
@@ -1140,7 +1140,7 @@ bool QSslSocketBackendPrivate::startHandshake()
             q->setSocketError(QAbstractSocket::SslHandshakeFailedError);
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-            qDebug() << "QSslSocketBackendPrivate::startHandshake: error!" << q->errorString();
+            qDebug() << "QSslSocketBackendPrivate::startHandshake() Error" << q->errorString();
 #endif
 
             emit q->error(QAbstractSocket::SslHandshakeFailedError);

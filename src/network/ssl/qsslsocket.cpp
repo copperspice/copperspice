@@ -134,8 +134,8 @@ bool QSslSocket::setSocketDescriptor(qintptr socketDescriptor, SocketState state
    Q_D(QSslSocket);
 
 #if defined(CS_SHOW_DEBUG_NETWORK)
-   qDebug()     << "QSslSocket::setSocketDescriptor(" << socketDescriptor << ','
-                << state << ',' << openMode << ')';
+   qDebug() << "QSslSocket::setSocketDescriptor(" << socketDescriptor << ','
+            << state << ',' << openMode << ')';
 #endif
 
    if (! d->plainSocket) {

@@ -588,8 +588,7 @@ void QSslSocketBackendPrivate::transmit()
 
          if (err == errSSLClosedGraceful) {
             shutdown = true; // the other side shut down, make sure we do not send shutdown ourselves
-            setErrorAndEmit(QAbstractSocket::RemoteHostClosedError,
-                            QSslSocket::tr("The TLS/SSL connection has been closed"));
+            setErrorAndEmit(QAbstractSocket::RemoteHostClosedError, QSslSocket::tr("TLS/SSL connection has been closed"));
             break;
 
          } else if (err != noErr && err != errSSLWouldBlock) {
@@ -954,7 +953,7 @@ bool QSslSocketBackendPrivate::initSslContext()
 
          if (err != noErr) {
             destroySslContext();
-            setErrorAndEmit(QAbstractSocket::SslInternalError, QString("failed to set SSL context option in server mode: %1").formatArg(err));
+            setErrorAndEmit(QAbstractSocket::SslInternalError, QString("Failed to set SSL context option in server mode: %1").formatArg(err));
             return false;
          }
       }
@@ -1046,7 +1045,7 @@ bool QSslSocketBackendPrivate::setSessionCertificate(QString &errorDescription, 
 
       if (err != noErr) {
          errorCode = QAbstractSocket::SslInvalidUserDataError;
-         errorDescription = QString("Cannot set certificate and key: %1").formatArg(err);
+         errorDescription = QString("Unable to set certificate and key: %1").formatArg(err);
          return false;
       }
    }
