@@ -216,9 +216,9 @@ int q_X509Callback(int ok, X509_STORE_CTX *ctx)
    return 1;
 }
 
-long QSslSocketBackendPrivate::setupOpenSslOptions(QSsl::SslProtocol protocol, QSsl::SslOptions sslOptions)
+uint64_t QSslSocketBackendPrivate::setupOpenSslOptions(QSsl::SslProtocol protocol, QSsl::SslOptions sslOptions)
 {
-   long options;
+   uint64_t options;
 
    if (protocol == QSsl::TlsV1SslV3) {
       options = SSL_OP_ALL | SSL_OP_NO_SSLv2;
