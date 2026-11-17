@@ -181,14 +181,14 @@ TEST_CASE("QSslConfiguration swap", "[qsslconfiguration]")
    config_A.setProtocol(QSsl::TlsV1_2);
 
    QSslConfiguration config_B;
-   config_B.setProtocol(QSsl::TlsV1_1);
+   config_B.setProtocol(QSsl::TlsV1_3);
 
    REQUIRE(config_B != config_A);
 
    //
    config_A.swap(config_B);
 
-   REQUIRE(config_A.protocol() == QSsl::TlsV1_1);
+   REQUIRE(config_A.protocol() == QSsl::TlsV1_3);
    REQUIRE(config_B.protocol() == QSsl::TlsV1_2);
 #endif
 }

@@ -275,6 +275,31 @@ TEST_CASE("QSslSocket setSslConfiguration-2", "[qsslsocket]")
 #endif
 }
 
+TEST_CASE("QSslSocket setSslConfiguration-3", "[qsslsocket]")
+{
+#ifdef QT_SSL
+   if (! QSslSocket::supportsSsl()) {
+      return;
+   }
+
+   QSslSocket socket;
+   QSslConfiguration config = socket.sslConfiguration();
+
+   config.setProtocol(QSsl::TlsV1_3);
+   config.setPeerVerifyMode(QSslSocket::VerifyNone);
+   config.setPeerVerifyDepth(5);
+
+   socket.setSslConfiguration(config);
+
+   //
+   const QSslConfiguration actual = socket.sslConfiguration();
+
+   REQUIRE(actual.protocol() == QSsl::TlsV1_3);
+   REQUIRE(actual.peerVerifyMode() == QSslSocket::VerifyNone);
+   REQUIRE(actual.peerVerifyDepth() == 5);
+#endif
+}
+
 TEST_CASE("QSslSocket version", "[qsslsocket]")
 {
 #ifdef QT_SSL
