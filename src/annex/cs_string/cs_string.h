@@ -1360,28 +1360,28 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(cons
 
 template <typename E, typename A>
 typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(const CsBasicString &str,
-      const_iterator iter_begin) const
+      const_iterator iter_from) const
 {
-   const_iterator iter_end = end();
+   auto iter_end = cend();
 
-   if (iter_begin == iter_end) {
-      return iter_end;
+   if (iter_from == iter_end) {
+      return cend();
    }
 
    if (str.empty()) {
-      return iter_begin;
+      return iter_from;
    }
 
-   auto iter = iter_begin;
+   auto iter = iter_from;
    auto ch   = str[0];
 
    while (iter != iter_end)   {
 
       if (*iter == ch)  {
          auto text_iter    = iter + 1;
-         auto pattern_iter = str.begin() + 1;
+         auto pattern_iter = str.cbegin() + 1;
 
-         while (text_iter != iter_end && pattern_iter != str.end())  {
+         while (text_iter != iter_end && pattern_iter != str.cend())  {
 
             if (*text_iter == *pattern_iter)  {
                ++text_iter;
@@ -1393,7 +1393,7 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(cons
             }
          }
 
-         if (pattern_iter == str.end()) {
+         if (pattern_iter == str.cend()) {
             // found a match
             return iter;
          }
@@ -1402,7 +1402,7 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(cons
       ++iter;
    }
 
-   return iter_end;
+   return cend();
 }
 
 // for a const char * and char *
@@ -1415,7 +1415,7 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(cons
    static_assert(! std::is_same<E, E>::value, "Unsafe operations not allowed, unknown encoding for this operation");
 #endif
 
-   const_iterator iter_end = cend();
+   auto iter_end = cend();
 
    if (iter_begin == iter_end) {
       return iter_end;
@@ -1460,7 +1460,7 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(cons
    static_assert(! std::is_same<E, E>::value, "Unsafe operations not allowed, unknown encoding for this operation");
 #endif
 
-   const_iterator iter_end = cend();
+   auto iter_end = cend();
 
    if (iter_begin == iter_end) {
       return iter_end;
@@ -1503,19 +1503,20 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(CsCh
 }
 
 template <typename E, typename A>
-typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(CsChar c, const_iterator iter_begin) const
+typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::find_fast(CsChar c, const_iterator iter_from) const
 {
-   const_iterator iter_end = end();
+   auto iter_end = cend();
 
-   if (iter_begin == iter_end) {
+   if (iter_from == iter_end) {
       return iter_end;
    }
 
-   auto iter = iter_begin;
+   auto iter = iter_from;
 
-   while (iter != iter_end)   {
+   while (iter != iter_end) {
 
-      if (*iter == c)  {
+      if (*iter == c) {
+         // found a match
          return iter;
       }
 
@@ -1532,17 +1533,17 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(CsC
 }
 
 template <typename E, typename A>
-typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(CsChar c, const_iterator iter_end) const
+typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(CsChar c, const_iterator iter_from) const
 {
-   const_iterator iter_begin = begin();
+   auto iter_begin = cbegin();
 
-   if (iter_begin == iter_end) {
-      return end();
+   if (iter_begin == iter_from) {
+      return cend();
    }
 
-   auto iter = iter_end;
+   auto iter = iter_from;
 
-   while (iter != begin())   {
+   while (iter != iter_begin) {
       --iter;
 
       if (*iter == c)  {
@@ -1551,7 +1552,7 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(CsC
       }
    }
 
-   return end();
+   return cend();
 }
 
 template <typename E, typename A>
@@ -1562,31 +1563,30 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(con
 
 template <typename E, typename A>
 typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(const CsBasicString &str,
-      const_iterator iter_end) const
+      const_iterator iter_from) const
 {
-   const_iterator iter_begin = begin();
+   auto iter_begin = cbegin();
+   auto iter_end   = cend();
 
-   if (iter_begin == iter_end) {
-      return end();
+   if (iter_begin == iter_from) {
+      return cend();
    }
 
    if (str.empty()) {
-      return iter_end;
+      return iter_from;
    }
 
-   auto iter    = iter_end;
-   auto str_end = str.end();
-   auto ch      = str[0];
+   auto iter = iter_from;
+   auto ch   = str[0];
 
-   while (iter != begin())   {
+   while (iter != iter_begin) {
       --iter;
 
       if (*iter == ch)  {
-
          auto text_iter    = iter + 1;
-         auto pattern_iter = str.begin() + 1;
+         auto pattern_iter = str.cbegin() + 1;
 
-         while (text_iter != end() && pattern_iter != str_end)  {
+         while (text_iter != iter_end && pattern_iter != str.cend())  {
 
             if (*text_iter == *pattern_iter)  {
                ++text_iter;
@@ -1598,40 +1598,51 @@ typename CsBasicString<E, A>::const_iterator CsBasicString<E, A>::rfind_fast(con
             }
          }
 
-         if (pattern_iter == str_end) {
+         if (pattern_iter == str.cend()) {
             // found a match
             return iter;
          }
       }
-
    }
 
-   return end();
+   return cend();
 }
 
 template <typename E, typename A>
 typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find(CsChar c, size_type indexStart) const
 {
-   const_iterator iter_begin = cbegin();
+   size_type retval = 0;
+   auto iter        = cbegin();
 
-   for (size_type i = 0; i < indexStart && iter_begin != cend(); ++i)  {
-      ++iter_begin;
+   if (indexStart > 0) {
+      retval = indexStart;
+
+      for (size_type i = 0; i < indexStart; ++i)  {
+         ++iter;
+
+         if (iter == cend()) {
+            return -1;
+         }
+      }
+
+   } else if (indexStart < 0) {
+      size_type stringLen = this->size();
+
+      if ((indexStart * (-1)) > stringLen) {
+         return -1;
+      }
+
+      retval = stringLen + indexStart;
+      iter   = cend() + indexStart;
    }
 
-   if (iter_begin == cend()) {
-      // indexStart > length
-      return -1;
-   }
-
-   size_type retval = indexStart;
-
-   while (iter_begin != end())   {
-
-      if (*iter_begin == c)  {
+   while (iter != cend())   {
+      if (*iter == c)  {
+         // found a match
          return retval;
       }
 
-      ++iter_begin;
+      ++iter;
       ++retval;
    }
 
@@ -1707,32 +1718,44 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find(const char (&s
 template <typename E, typename A>
 typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find(const CsBasicString &str, size_type indexStart) const
 {
-   size_type stringLen = this->size();
+   size_type retval = 0;
+   auto iter        = cbegin();
+
+   if (indexStart > 0) {
+      retval = indexStart;
+
+      for (size_type i = 0; i < indexStart && iter != cend(); ++i)  {
+         ++iter;
+      }
+
+      if (iter == cend()) {
+         return -1;
+      }
+
+   } else if (indexStart < 0) {
+      size_type stringLen = this->size();
+
+      if ((indexStart * (-1)) > stringLen) {
+         return -1;
+      }
+
+      retval = stringLen + indexStart;
+      iter   = cend() + indexStart;
+   }
 
    if (str.empty()) {
-
-      if (indexStart > stringLen) {
-         return -1;
-      } else {
-         return indexStart;
-      }
+      return retval;
    }
 
-   if (indexStart >= stringLen) {
-      return -1;
-   }
+   auto ch = str[0];
 
-   size_type retval = indexStart;
-   auto iter        = begin() + indexStart;
-   auto ch          = str[0];
-
-   while (iter != end())   {
+   while (iter != cend())  {
 
       if (*iter == ch)  {
          auto text_iter    = iter + 1;
-         auto pattern_iter = str.begin() + 1;
+         auto pattern_iter = str.cbegin() + 1;
 
-         while (text_iter != end() && pattern_iter != str.end())  {
+         while (text_iter != cend() && pattern_iter != str.cend())  {
 
             if (*text_iter == *pattern_iter)  {
                ++text_iter;
@@ -1740,11 +1763,10 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find(const CsBasicS
 
             } else {
                break;
-
             }
          }
 
-         if (pattern_iter == str.end()) {
+         if (pattern_iter == str.cend()) {
             // found a match
             return retval;
          }
@@ -1833,9 +1855,9 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_first_of(const
    }
 
    size_type retval = indexStart;
-   auto iter        = begin() + indexStart;
+   auto iter        = cbegin() + indexStart;
 
-   while (iter != end())   {
+   while (iter != cend()) {
       for (auto c : str) {
 
          if (*iter == c) {
@@ -1859,8 +1881,8 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_of(CsChar
 
 template <typename E, typename A>
 template <typename T,  typename>
-typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_of(const T &str, size_type indexStart,
-                  size_type size) const
+typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_of(const T &str,
+      size_type indexStart, size_type size) const
 {
 #ifndef CS_STRING_ALLOW_UNSAFE
    static_assert(! std::is_same<E, E>::value, "Unsafe operations not allowed, unknown encoding for this operation");
@@ -1933,19 +1955,19 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_of(const 
    }
 
    size_type retval;
-   const_iterator iter;
+   auto iter = cend();
 
    if (indexStart >= 0 && indexStart < stringLen) {
       retval = indexStart + 1;
-      iter   = begin() + indexStart + 1;
+      iter   = cbegin() + indexStart + 1;
 
    } else {
       retval = stringLen;
-      iter   = end();
+      iter   = cend();
 
    }
 
-   while (iter != begin())   {
+   while (iter != cbegin()) {
       --iter;
       --retval;
 
@@ -1969,11 +1991,12 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_first_not_of(C
    }
 
    size_type retval = indexStart;
-   auto iter        = begin() + indexStart;
+   auto iter        = cbegin() + indexStart;
 
-   while (iter != end())   {
+   while (iter != cend())   {
 
       if (*iter != c)  {
+         // found a match
          return retval;
       }
 
@@ -2088,12 +2111,12 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_first_not_of(c
    }
 
    size_type retval = indexStart;
-   auto iter        = begin() + indexStart;
+   auto iter        = cbegin() + indexStart;
 
-   auto str_end     = str.end();
+   auto str_end     = str.cend();
 
-   while (iter != end())   {
-      const_iterator pattern_iter = str.begin();
+   while (iter != cend())   {
+      const_iterator pattern_iter = str.cbegin();
 
       while (pattern_iter != str_end)  {
 
@@ -2131,19 +2154,20 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_not_of(Cs
 
    if (indexStart >= 0 && indexStart < stringLen) {
       retval = indexStart + 1;
-      iter   = begin() + indexStart + 1;
+      iter   = cbegin() + indexStart + 1;
 
    } else {
       retval = stringLen;
-      iter   = end();
+      iter   = cend();
 
    }
 
-   while (iter != begin())   {
+   while (iter != cbegin())   {
       --iter;
       --retval;
 
       if (*iter != c)  {
+         // found a match
          return retval;
       }
    }
@@ -2246,21 +2270,21 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_not_of(co
 
    if (indexStart >= 0 && indexStart < stringLen) {
       retval = indexStart + 1;
-      iter   = begin() + indexStart + 1;
+      iter   = cbegin() + indexStart + 1;
 
    } else {
       retval = stringLen;
-      iter   = end();
+      iter   = cend();
 
    }
 
-   const_iterator str_end = str.end();
+   const_iterator str_end = str.cend();
 
-   while (iter != begin())   {
+   while (iter != cbegin())   {
       --iter;
       --retval;
 
-      const_iterator pattern_iter = str.begin();
+      const_iterator pattern_iter = str.cbegin();
 
       while (pattern_iter != str_end)  {
 
@@ -2284,26 +2308,37 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::find_last_not_of(co
 template <typename E, typename A>
 typename CsBasicString<E, A>::size_type CsBasicString<E, A>::rfind(CsChar c, size_type indexStart) const
 {
-   size_type stringLen = this->size();
+   size_type retval = 1;
+   auto iter        = cbegin();
 
-   size_type retval;
-   const_iterator iter;
-
-   if (indexStart >= 0 && indexStart < stringLen) {
+   if (indexStart >= 0) {
       retval = indexStart + 1;
-      iter   = begin() + indexStart + 1;
+
+      for (size_type i = 0; i < indexStart + 1; ++i)  {
+         if (iter == cend()) {
+            return -1;
+         }
+
+         ++iter;
+      }
 
    } else {
-      retval = stringLen;
-      iter   = end();
+      size_type stringLen = this->size();
 
+      if ((indexStart * (-1)) > stringLen) {
+         return -1;
+      }
+
+      retval = stringLen + indexStart +1;
+      iter   = cend() + indexStart + 1;
    }
 
-   while (iter != begin())   {
+   while (iter != cbegin())  {
       --iter;
       --retval;
 
       if (*iter == c)  {
+         // found a match
          return retval;
       }
    }
@@ -2388,41 +2423,46 @@ typename CsBasicString<E, A>::size_type CsBasicString<E, A>::rfind(const char (&
 template <typename E, typename A>
 typename CsBasicString<E, A>::size_type CsBasicString<E, A>::rfind(const CsBasicString &str, size_type indexStart) const
 {
-   size_type stringLen = this->size();
+   size_type retval = 1;
+   auto iter        = cbegin();
 
-   if (str.empty()) {
-
-      if (indexStart > stringLen || indexStart == -1) {
-         return stringLen;
-      } else {
-         return indexStart;
-      }
-   }
-
-   size_type retval;
-   const_iterator iter;
-
-   if (indexStart >= 0 && indexStart < stringLen) {
+   if (indexStart >= 0) {
       retval = indexStart + 1;
-      iter   = begin() + indexStart + 1;
+
+      for (size_type i = 0; i < indexStart + 1; ++i)  {
+         if (iter == cend()) {
+            return -1;
+         }
+
+         ++iter;
+      }
 
    } else {
-      retval = stringLen;
-      iter   = end();
+      size_type stringLen = this->size();
 
+      if ((indexStart * (-1)) > stringLen) {
+         return -1;
+      }
+
+      retval = stringLen + indexStart +1;
+      iter   = cend() + indexStart + 1;
    }
 
-   const_iterator str_end = str.end();
-   auto ch = str[0];
+   if (str.empty()) {
+      return retval - 1;
+   }
 
-   while (iter != begin())   {
+   auto str_end = str.cend();
+   auto ch      = str[0];
+
+   while (iter != cbegin())   {
       --iter;
       --retval;
 
       if (*iter == ch)  {
 
          auto text_iter    = iter + 1;
-         auto pattern_iter = str.begin() + 1;
+         auto pattern_iter = str.cbegin() + 1;
 
          while (text_iter != end() && pattern_iter != str_end)  {
 
