@@ -66,10 +66,10 @@ QString8::QString8(size_type numOfChars, QChar32 c)
 
 QString8::const_iterator QString8::cs_internal_find_fast(QChar32 c, const_iterator iter_begin) const
 {
-   const_iterator iter_end = cend();
+   auto iter_end = cend();
 
    if (iter_begin == iter_end) {
-      return iter_end;
+      return cend();
    }
 
    auto iter = iter_begin;
@@ -92,15 +92,15 @@ QString8::const_iterator QString8::cs_internal_find_fast(QChar32 c, const_iterat
 
    }
 
-   return iter_end;
+   return cend();
 }
 
 QString8::const_iterator QString8::cs_internal_find_fast(const QString8 &str, const_iterator iter_begin) const
 {
-   const_iterator iter_end = cend();
+   auto iter_end = cend();
 
    if (iter_begin == iter_end) {
-      return iter_end;
+      return cend();
    }
 
    if (str.empty()) {
@@ -113,13 +113,13 @@ QString8::const_iterator QString8::cs_internal_find_fast(const QString8 &str, co
    while (iter != iter_end)   {
       // review: account for code points which expand when folded
 
-      if (iter->toCaseFolded() == QString8(strFolded[0]))  {
+      if (iter->toCaseFolded() == QString8(strFolded[0])) {
          auto text_iter    = iter + 1;
          auto pattern_iter = strFolded.cbegin() + 1;
 
          while (text_iter != iter_end && pattern_iter != strFolded.cend())  {
 
-            if (text_iter->toCaseFolded() == QString8(*pattern_iter))  {
+            if (text_iter->toCaseFolded() == QString8(*pattern_iter)) {
                ++text_iter;
                ++pattern_iter;
 
@@ -141,60 +141,62 @@ QString8::const_iterator QString8::cs_internal_find_fast(const QString8 &str, co
    return iter_end;
 }
 
-QString8::const_iterator QString8::cs_internal_rfind_fast(QChar32 c, const_iterator iter_begin) const
+QString8::const_iterator QString8::cs_internal_rfind_fast(QChar32 c, const_iterator iter_end) const
 {
-   const_iterator iter_end = cend();
+   auto iter_begin = cbegin();
 
    if (iter_begin == iter_end) {
-      return iter_end;
+      return cend();
    }
 
-   auto iter = iter_begin;
+   auto iter = iter_end;
    QString8 strFolded = c.toCaseFolded();
 
    if (strFolded.size() == 1) {
       char32_t value = strFolded.first().unicode();
 
-      while (iter != iter_end)   {
+      while (iter != iter_begin)  {
+         --iter;
+
          if (iter->toCaseFolded().first().unicode() == value)  {
             // found a match
             return iter;
          }
-
-         ++iter;
       }
 
    } else {
-      return cs_internal_rfind_fast(strFolded, iter_begin);
+      return cs_internal_rfind_fast(strFolded, iter_end);
 
    }
 
-   return iter_end;
+   return cend();
 }
 
-QString8::const_iterator QString8::cs_internal_rfind_fast(const QString8 &str, const_iterator iter_begin) const
+QString8::const_iterator QString8::cs_internal_rfind_fast(const QString8 &str, const_iterator iter_end) const
 {
-   const_iterator iter_end = cend();
+   auto iter_begin = cbegin();
 
    if (iter_begin == iter_end) {
-      return iter_end;
+      return cend();
    }
 
    if (str.empty()) {
-      return iter_begin;
+      return iter_end;
    }
 
-   auto iter = iter_begin;
+   auto iter = iter_end;
    QString8 strFolded = str.toCaseFolded();
 
-   while (iter != iter_end)   {
+   while (iter != iter_begin)   {
       // review: account for code points which expand when folded
+
+      --iter;
 
       if (iter->toCaseFolded() == QString8(strFolded[0]))  {
          auto text_iter    = iter + 1;
          auto pattern_iter = strFolded.cbegin() + 1;
 
-         while (text_iter != iter_end && pattern_iter != strFolded.cend())  {
+         while (text_iter != cend() && pattern_iter != strFolded.cend())  {
 
             if (text_iter->toCaseFolded() == QString8(*pattern_iter))  {
                ++text_iter;
@@ -211,11 +213,9 @@ QString8::const_iterator QString8::cs_internal_rfind_fast(const QString8 &str, c
             return iter;
          }
       }
-
-      ++iter;
    }
 
-   return iter_end;
+   return cend();
 }
 
 // methods
