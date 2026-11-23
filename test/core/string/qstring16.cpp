@@ -326,72 +326,766 @@ TEST_CASE("QString16 ends_with", "[qstring16]")
 
 TEST_CASE("QString16 find", "[qstring16]")
 {
-   QString16 str1 = "On a clear day you can see forever";
+   QString16 str = "On a clear day you can see forever";
 
-   {
-      int index = str1.find("day");
-      QString16 str2  = str1.mid(index);
+   int index = str.find("day");
+   REQUIRE(str.mid(index) == "day you can see forever");
 
-      REQUIRE(str2 == "day you can see forever");
-   }
+   //
+   auto iter = str.find_fast("day");
 
-   {
-      auto iter  = str1.find_fast("day");
-      QString16 str2(iter, str1.end());
-
-      REQUIRE(str2 == "day you can see forever");
-   }
+   REQUIRE(QString16(iter, str.end()) == "day you can see forever");
 }
 
-TEST_CASE("QString16 index_of_fast", "[qstring16]")
-{
-   QString16 str1 = "On a clear Day\0 you can see forever";
-
-   {
-      auto iter = str1.indexOfFast("dAY", str1.cbegin(), Qt::CaseInsensitive);
-      QString16 str2(iter, str1.end());
-
-      REQUIRE(str2 == "Day\0 you can see forever");
-   }
-}
-
-TEST_CASE("QString16 last_index_of_fast", "[qstring16]")
-{
-   QString16 str1 = "On a clear Day\0 you can see forever";
-
-   {
-      auto iter = str1.lastIndexOfFast("dAY", str1.cbegin(), Qt::CaseInsensitive);
-      QString16 str2(iter, str1.end());
-
-      REQUIRE(str2 == "Day\0 you can see forever");
-   }
-}
-
-TEST_CASE("QString16 index", "[qstring16]")
+TEST_CASE("QString16 last_index_of", "[qstring16]")
 {
    QString16 str = "A wacky fox and sizeable pig jumped halfway over a blue moon";
 
    int position;
 
-   {
-      position = str.indexOf('w');
-      REQUIRE(position == 2);
-   }
+   //
+   position = str.lastIndexOf('w');
+   REQUIRE(position == 40);
 
-   {
-      position = str.indexOf("size");
-      REQUIRE(position == 16);
-   }
+   position = str.lastIndexOf("size");
+   REQUIRE(position == 16);
 
-   {
-      position = str.lastIndexOf('w');
-      REQUIRE(position == 40);
-   }
+   //
+   str = "banana";
 
-   {
-      position = str.lastIndexOf("blue");
-      REQUIRE(position == 51);
-   }
+   position = str.lastIndexOf("a");
+   REQUIRE(position == 5);
+
+   position = str.lastIndexOf("a", 4);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("a", 2);
+   REQUIRE(position == 1);
+
+   //
+   position = str.lastIndexOf('a');
+   REQUIRE(position == 5);
+
+   position = str.lastIndexOf('a', 4);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf('a', 2);
+   REQUIRE(position == 1);
+
+   //
+   position = str.lastIndexOf("an");
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("an", 2);
+   REQUIRE(position == 1);
+
+   position = str.lastIndexOf("an", 0);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("xyz");
+   REQUIRE(position == -1);
+
+   //
+   str = "ABCDEFG";
+
+   position = str.lastIndexOf('A');
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf('A', 0);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf('A', 1);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf('E');
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf('G', -1);
+   REQUIRE(position == 6);
+
+   position = str.lastIndexOf('E', 2);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf('E', 5);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf('E', 4);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf('E', -1);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf('E', -3);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf('E', -6);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf('A', -7);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf('E', -20);
+   REQUIRE(position == -1);
+
+   //
+   position = str.lastIndexOf("DEF", 4);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("ABCDEF", 0);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf("E");
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf("E", 2);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("G", -1);
+   REQUIRE(position == 6);
+
+   position = str.lastIndexOf("E", 5);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf("E", -1);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf("E", -3);
+   REQUIRE(position == 4);
+
+   position = str.lastIndexOf("E", -6);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("A", -7);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf("E", -20);
+   REQUIRE(position == -1);
+
+   //
+   position = str.lastIndexOf("DE");
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("DE", 6);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("DE", 3);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("DE", 2);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("DE", -1);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("DE", -4);
+   REQUIRE(position == 3);
+
+   position = str.lastIndexOf("DE", -5);
+   REQUIRE(position == -1);
+
+   //
+   position = str.lastIndexOf(QString16());
+   REQUIRE(position == 6);
+
+   position = str.lastIndexOf(QString16(), 2);
+   REQUIRE(position == 2);
+
+   position = str.lastIndexOf(QString16(), -7);
+   REQUIRE(position == 0);
+
+   position = str.lastIndexOf(QString16(), -8);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf(QString16(), 20);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf(QString16(), -5);
+   REQUIRE(position == 2);
+
+   position = str.lastIndexOf(QString16(), -20);
+   REQUIRE(position == -1);
+
+   //
+   QString16 strEmpty;
+
+   position = strEmpty.lastIndexOf('a');
+   REQUIRE(position == -1);
+
+   position = strEmpty.lastIndexOf("a");
+   REQUIRE(position == -1);
+
+   position = strEmpty.lastIndexOf(QString16());
+   REQUIRE(position == -1);
+
+   //
+   str = "aBcDeFg";
+
+   position = str.lastIndexOf("BcD");
+   REQUIRE(position == 1);
+
+   position = str.lastIndexOf("bcd");
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("Fg");
+   REQUIRE(position == 5);
+
+   position = str.lastIndexOf("fg");
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("fg", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 5);
+
+   position = str.lastIndexOf("BCD", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 1);
+
+   position = str.lastIndexOf("EFG", 0, Qt::CaseInsensitive);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("xyz", -1, Qt::CaseInsensitive);
+   REQUIRE(position == -1);
+}
+
+TEST_CASE("QString16 last_index_of_ignore_case", "[qstring16]")
+{
+   QString16 str = "A wacky FOX and sizeable pig Jumped halfway over a blue moon";
+
+   int position;
+
+   position = str.lastIndexOf("fox", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 8);
+
+   position = str.lastIndexOf("FOX", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 8);
+
+   position = str.lastIndexOf("PIG", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 25);
+
+   position = str.lastIndexOf("JUMPED", -1, Qt::CaseInsensitive);
+   REQUIRE(position == 29);
+
+   position = str.lastIndexOf("jumped", 28, Qt::CaseInsensitive);
+   REQUIRE(position == -1);
+
+   position = str.lastIndexOf("jumped", 29, Qt::CaseSensitive);
+   REQUIRE(position == -1);
+}
+
+TEST_CASE("QString16 index_of_fast", "[qstring16]")
+{
+   QString16 str = "On a clear Day\0 you can see forever";
+
+   //
+   auto iter = str.indexOfFast("dAY", str.cbegin());
+   REQUIRE(QString16(iter, str.end()) == QString16());
+
+   iter = str.indexOfFast("dAY", str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == "Day\0 you can see forever");
+
+   iter = str.indexOfFast("dAY", str.cend());
+   REQUIRE(QString16(iter, str.end()) == QString16());
+
+   iter = str.indexOfFast("dAY", str.cend(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == QString16());
+
+   iter = str.indexOfFast("c", str.cbegin()+8, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == "can see forever");
+
+   iter = str.indexOfFast("c", str.cend()-8, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == QString16());
+
+   iter = str.indexOfFast("Day", str.cbegin());
+   REQUIRE(QString16(iter, str.end()) == "Day\0 you can see forever");
+
+   //
+   iter = str.indexOfFast('f', str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == "forever");
+
+   iter = str.indexOfFast('y', str.cbegin()+23, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == QString16());
+
+   iter = str.indexOfFast('u', str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == "u can see forever");
+
+   //
+   str = "banana";
+
+   iter = str.indexOfFast("a");
+   REQUIRE(QString16(iter, str.end()) == "anana");
+
+   iter = str.indexOfFast("a", str.cend()-4);
+   REQUIRE(QString16(iter, str.end()) == "ana");
+
+   iter = str.indexOfFast("a", str.cbegin()+2);
+   REQUIRE(QString16(iter, str.end()) == "ana");
+
+   //
+   iter = str.indexOfFast('a');
+   REQUIRE(QString16(iter, str.end()) == "anana");
+
+   iter = str.indexOfFast('a', str.cend()-4);
+   REQUIRE(QString16(iter, str.end()) == "ana");
+
+   iter = str.indexOfFast('a',str.cbegin()+2);
+   REQUIRE(QString16(iter, str.end()) == "ana");
+
+   //
+   iter = str.indexOfFast("an");
+   REQUIRE(QString16(iter, str.end()) == "anana");
+
+   iter = str.indexOfFast("an", str.cbegin()+2);
+   REQUIRE(QString16(iter, str.end()) == "ana");
+
+   iter = str.indexOfFast("an", str.cend());
+   REQUIRE(iter == str.cend());
+
+   iter = str.indexOfFast("xyz");
+   REQUIRE(iter == str.cend());
+
+   //
+   str = "ABCDEFG";
+
+   iter = str.indexOfFast('D', str.begin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.end()) == "DEFG");
+
+   iter = str.indexOfFast('C', str.begin());
+   REQUIRE(*iter == 'C');
+
+   iter = str.indexOfFast('C', str.cend());
+   REQUIRE(iter == str.cend());
+
+   iter = str.indexOfFast("D", str.begin());
+   REQUIRE(QString16(iter, str.end()) == "DEFG");
+
+   iter = str.indexOfFast("D", str.end());
+   REQUIRE(iter == str.cend());
+   //
+   iter = str.indexOfFast(QString16());
+   REQUIRE(QString16(iter, str.cend()) == "ABCDEFG");
+
+   iter = str.indexOfFast(QString16(), str.cbegin()+2);
+   REQUIRE(QString16(iter, str.cend()) == "CDEFG");
+
+   iter = str.indexOfFast(QString16(), str.cend()-7);
+   REQUIRE(QString16(iter, str.cend()) == "ABCDEFG");
+
+   iter = str.indexOfFast(QString16(), str.cend()-5);
+   REQUIRE(QString16(iter, str.cend()) == "CDEFG");
+
+   //
+   QString16 strEmpty;
+
+   iter = strEmpty.indexOfFast('a');
+   REQUIRE(iter == strEmpty.cend());
+
+   iter = strEmpty.indexOfFast("a");
+   REQUIRE(iter == strEmpty.cend());
+
+   iter = strEmpty.indexOfFast(QString16());
+   REQUIRE(iter == strEmpty.cend());
+
+   //
+   str = "aBcDeFg";
+
+   iter = str.indexOfFast("BcD");
+   REQUIRE(QString16(iter, str.cend()) == "BcDeFg");
+
+   iter = str.indexOfFast("bcd");
+   REQUIRE(iter == str.cend());
+
+   iter = str.indexOfFast("Fg");
+   REQUIRE(QString16(iter, str.cend()) == "Fg");
+
+   iter = str.indexOfFast("fg");
+   REQUIRE(iter == str.cend());
+
+   iter = str.indexOfFast("fg", str.cbegin()+1, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "Fg");
+
+   iter = str.indexOfFast("BCD", str.cend()-1, Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+
+   iter = str.indexOfFast("EFG", str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "eFg");
+
+   iter = str.indexOfFast("xyz", str.cend()-1, Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+}
+
+TEST_CASE("QString16 last_index_of_fast", "[qstring16]")
+{
+   QString16 str = "On a clear Day\0 you can see forever";
+
+   //
+   auto iter = str.lastIndexOfFast("dAY", str.cbegin());
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   iter = str.lastIndexOfFast("dAY", str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   iter = str.lastIndexOfFast("dAY", str.cend());
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   iter = str.lastIndexOfFast("dAY", str.cend(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "Day\0 you can see forever");
+
+   iter = str.lastIndexOfFast("c", str.cbegin()+5, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   iter = str.lastIndexOfFast("c", str.end()-5, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "can see forever");
+
+   iter = str.lastIndexOfFast("Day", str.cbegin());
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   //
+   iter = str.lastIndexOfFast('f', str.cend(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "forever");
+
+   iter = str.lastIndexOfFast('y', str.cend()-23, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == QString16());
+
+   iter = str.lastIndexOfFast('y', str.cend(), Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "you can see forever");
+
+   //
+   str = "banana";
+
+   iter = str.lastIndexOfFast("a");
+   REQUIRE(QString16(iter, str.cend()) == "a");
+
+   iter = str.lastIndexOfFast("a", str.cend()-4);
+   REQUIRE(QString16(iter, str.cend()) == "anana");
+
+   iter = str.lastIndexOfFast("a", str.cbegin()+2);
+   REQUIRE(QString16(iter, str.cend()) == "anana");
+
+   //
+   iter = str.lastIndexOfFast('a');
+   REQUIRE(QString16(iter, str.cend()) == "a");
+
+   iter = str.lastIndexOfFast('a', str.cend()-4);
+   REQUIRE(QString16(iter, str.cend()) == "anana");
+
+   iter = str.lastIndexOfFast('a',str.cbegin()+2);
+   REQUIRE(QString16(iter, str.cend()) == "anana");
+
+   //
+   iter = str.lastIndexOfFast("an");
+   REQUIRE(QString16(iter, str.cend()) == "ana");
+
+   iter = str.lastIndexOfFast("an", str.cbegin()+2);
+   REQUIRE(QString16(iter, str.cend()) == "anana");
+
+   iter = str.lastIndexOfFast("an", str.cend());
+   REQUIRE(QString16(iter, str.cend()) == "ana");
+
+   iter = str.lastIndexOfFast("xyz");
+   REQUIRE(iter == str.cend());
+
+   //
+   str = "ABCDEFG";
+
+   iter = str.lastIndexOfFast('D', str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast('C', str.begin());
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast('C', str.cend());
+   REQUIRE(*iter == 'C');
+
+   iter = str.lastIndexOfFast("D", str.begin());
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast("D", str.end());
+   REQUIRE(QString16(iter, str.cend()) == "DEFG");
+
+   //
+   iter = str.lastIndexOfFast(QString16());
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast(QString16(), str.cbegin()+2);
+   REQUIRE(QString16(iter, str.cend()) == "CDEFG");
+
+   iter = str.lastIndexOfFast(QString16(), str.cend()-7);
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast(QString16(), str.cend()-5);
+   REQUIRE(QString16(iter, str.cend()) == "CDEFG");
+
+   //
+   QString16 strEmpty;
+
+   iter = strEmpty.lastIndexOfFast('a');
+   REQUIRE(iter == strEmpty.cend());
+
+   iter = strEmpty.lastIndexOfFast("a");
+   REQUIRE(iter == strEmpty.cend());
+
+   iter = strEmpty.lastIndexOfFast(QString16());
+   REQUIRE(iter == strEmpty.cend());
+
+   //
+   str = "aBcDeFg";
+
+   iter = str.lastIndexOfFast("BcD");
+   REQUIRE(QString16(iter, str.cend()) == "BcDeFg");
+
+   iter = str.lastIndexOfFast("bcd");
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast("Fg");
+   REQUIRE(QString16(iter, str.cend()) == "Fg");
+
+   iter = str.lastIndexOfFast("fg");
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast("fg", str.cbegin()+1, Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast("BCD", str.cend()-1, Qt::CaseInsensitive);
+   REQUIRE(QString16(iter, str.cend()) == "BcDeFg");
+
+   iter = str.lastIndexOfFast("EFG", str.cbegin(), Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+
+   iter = str.lastIndexOfFast("xyz", str.cend()-1, Qt::CaseInsensitive);
+   REQUIRE(iter == str.cend());
+}
+
+TEST_CASE("QString16 index_of", "[qstring16]")
+{
+   QString16 str = "A wacky fox and sizeable pig jumped halfway over a blue moon";
+
+   int position;
+
+   position = str.indexOf('w');
+   REQUIRE(position == 2);
+
+   position = str.indexOf("size");
+   REQUIRE(position == 16);
+
+   //
+   str = "banana";
+
+   position = str.indexOf("a");
+   REQUIRE(position == 1);
+
+   position = str.indexOf("a", 4);
+   REQUIRE(position == 5);
+
+   position = str.indexOf("a", 2);
+   REQUIRE(position == 3);
+
+   //
+   position = str.indexOf('a');
+   REQUIRE(position == 1);
+
+   position = str.indexOf('a', 4);
+   REQUIRE(position == 5);
+
+   position = str.indexOf('a', 2);
+   REQUIRE(position == 3);
+
+   //
+   position = str.indexOf("an");
+   REQUIRE(position == 1);
+
+   position = str.indexOf("an", 2);
+   REQUIRE(position == 3);
+
+   position = str.indexOf("an", 0);
+   REQUIRE(position == 1);
+
+   position = str.indexOf("xyz");
+   REQUIRE(position == -1);
+
+   //
+   str = "ABCDEFG";
+
+   position = str.indexOf('A');
+   REQUIRE(position == 0);
+
+   position = str.indexOf('A', 0);
+   REQUIRE(position == 0);
+
+   position = str.indexOf('A', 1);
+   REQUIRE(position == -1);
+
+   position = str.indexOf('E');
+   REQUIRE(position == 4);
+
+   position = str.indexOf('G', -1);
+   REQUIRE(position == 6);
+
+   position = str.indexOf('E', 2);
+   REQUIRE(position == 4);
+
+   position = str.indexOf('E', 5);
+   REQUIRE(position == -1);
+
+   position = str.indexOf('E', 4);
+   REQUIRE(position == 4);
+
+   position = str.indexOf('E', -1);
+   REQUIRE(position == -1);
+
+   position = str.indexOf('E', -3);
+   REQUIRE(position == 4);
+
+   position = str.indexOf('E', -6);
+   REQUIRE(position == 4);
+
+   position = str.indexOf('A', -7);
+   REQUIRE(position == 0);
+
+   position = str.indexOf('E', -20);
+   REQUIRE(position == -1);
+
+   //
+   position = str.indexOf("DEF", 4);
+   REQUIRE(position == -1);
+
+   position = str.indexOf("ABCDEF", 0);
+   REQUIRE(position == 0);
+
+   position = str.indexOf("E");
+   REQUIRE(position == 4);
+
+   position = str.indexOf("E", 2);
+   REQUIRE(position == 4);
+
+   position = str.indexOf("G", -1);
+   REQUIRE(position == 6);
+
+   position = str.indexOf("E", 5);
+   REQUIRE(position == -1);
+
+   position = str.indexOf("E", -1);
+   REQUIRE(position == -1);
+
+   position = str.indexOf("E", -3);
+   REQUIRE(position == 4);
+
+   position = str.indexOf("E", -6);
+   REQUIRE(position == 4);
+
+   position = str.indexOf("A", -7);
+   REQUIRE(position == 0);
+
+   position = str.indexOf("E", -20);
+   REQUIRE(position == -1);
+
+   //
+   position = str.indexOf("DE");
+   REQUIRE(position == 3);
+
+   position = str.indexOf("DE", 6);
+   REQUIRE(position == -1);
+
+   position = str.indexOf("DE", 3);
+   REQUIRE(position == 3);
+
+   position = str.indexOf("DE", 2);
+   REQUIRE(position == 3);
+
+   position = str.indexOf("DE", -1);
+   REQUIRE(position == -1);
+
+   position = str.indexOf("DE", -4);
+   REQUIRE(position == 3);
+
+   position = str.indexOf("DE", -5);
+   REQUIRE(position == 3);
+
+   //
+   position = str.indexOf(QString16());
+   REQUIRE(position == 0);
+
+   position = str.indexOf(QString16(), 2);
+   REQUIRE(position == 2);
+
+   position = str.indexOf(QString16(), -7);
+   REQUIRE(position == 0);
+
+   position = str.indexOf(QString16(), -8);
+   REQUIRE(position == -1);
+
+   position = str.indexOf(QString16(), 20);
+   REQUIRE(position == -1);
+
+   position = str.indexOf(QString16(), -5);
+   REQUIRE(position == 2);
+
+   position = str.indexOf(QString16(), -20);
+   REQUIRE(position == -1);
+
+   //
+   QString16 strEmpty;
+
+   position = strEmpty.indexOf('a');
+   REQUIRE(position == -1);
+
+   position = strEmpty.indexOf("a");
+   REQUIRE(position == -1);
+
+   position = strEmpty.indexOf(QString16());
+   REQUIRE(position == 0);
+
+   //
+   str = "aBcDeFg";
+
+   position = str.indexOf("BcD");
+   REQUIRE(position == 1);
+
+   position = str.indexOf("bcd");
+   REQUIRE(position == -1);
+
+   position = str.indexOf("Fg");
+   REQUIRE(position == 5);
+
+   position = str.indexOf("fg");
+   REQUIRE(position == -1);
+
+   position = str.indexOf("bcd", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 1);
+
+   position = str.indexOf("BCD", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 1);
+
+   position = str.indexOf("EFG", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 4);
+
+   position = str.indexOf("xyz", 0, Qt::CaseInsensitive);
+   REQUIRE(position == -1);
+}
+
+TEST_CASE("QString16 index_of_ignore_case", "[qstring16]")
+{
+   QString16 str = "A wacky FOX and sizeable pig Jumped halfway over a blue moon";
+
+   int position;
+
+   position = str.indexOf("fox", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 8);
+
+   position = str.indexOf("FOX", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 8);
+
+   position = str.indexOf("pig", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 25);
+
+   position = str.indexOf("PIG", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 25);
+
+   position = str.indexOf("jumped", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 29);
+
+   position = str.indexOf("Jumped", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 29);
+
+   position = str.indexOf("JUMPED", 0, Qt::CaseInsensitive);
+   REQUIRE(position == 29);
 }
 
 TEST_CASE("QString16 insert_str", "[qstring16]")
@@ -473,6 +1167,7 @@ TEST_CASE("QString16 u8_length", "[qstring16]")
    QString16 str = u8"!ä";
 
    REQUIRE(str.length() ==  2);
+   REQUIRE(str.size()   ==  2);
 
    REQUIRE(str[0].unicode() == char32_t(33));
    REQUIRE(str[1].unicode() == char32_t(228));
@@ -492,7 +1187,7 @@ TEST_CASE("QString16 u32_length", "[qstring16]")
 {
    QString16 str = U"!ä";
 
-   REQUIRE(str.length() ==  2);
+   REQUIRE(str.length() == 2);
 
    REQUIRE(str[0].unicode() == char32_t(33));
    REQUIRE(str[1].unicode() == char32_t(228));
