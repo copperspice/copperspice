@@ -213,12 +213,12 @@ endif()
 if (${PNG_FOUND})
    # using system library
 
-   target_link_libraries(CsCore
+   target_link_libraries(CsGui
       PUBLIC
       ${PNG_LIBRARIES}
    )
 
-   target_include_directories(CsCore
+   target_include_directories(CsGui
       PRIVATE
       ${PNG_INCLUDE_DIR}
    )
