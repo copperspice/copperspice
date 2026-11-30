@@ -47,10 +47,15 @@
 #include <qdialog_p.h>
 #include <qlabel_p.h>
 
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN)
 #include <qt_windows.h>
 #include <qplatform_nativeinterface.h>
 #endif
+
+enum DetailButtonLabel {
+   ShowLabel = 0,
+   HideLabel = 1
+};
 
 #if defined(Q_OS_WIN)
 // global function
@@ -67,38 +72,18 @@ HMENU qt_getWindowsSystemMenu(const QWidget *w)
 #endif
 
 // global function
-enum Button {
-   Old_Ok         = 1,
-   Old_Cancel     = 2,
-   Old_Yes        = 3,
-   Old_No         = 4,
-   Old_Abort      = 5,
-   Old_Retry      = 6,
-   Old_Ignore     = 7,
-   Old_YesAll     = 8,
-   Old_NoAll      = 9,
-   Old_ButtonMask = 0xFF,
-   NewButtonMask  = 0xFFFFFC00
-};
-
-enum DetailButtonLabel {
-   ShowLabel = 0,
-   HideLabel = 1
-};
-
 void cs_require_version(int argc, char *argv[], const char *str)
 {
    QString cur_version = QString(CS_VERSION_STR);
    QString req_version = QString::fromLatin1(str);
 
    int current = (cur_version.section('.', 0, 0).toInteger<int>() << 16) +
-      (cur_version.section('.', 1, 1).toInteger<int>() << 8) + cur_version.section('.', 2, 2).toInteger<int>();
+         (cur_version.section('.', 1, 1).toInteger<int>() << 8) + cur_version.section('.', 2, 2).toInteger<int>();
 
    int required = (req_version.section('.', 0, 0).toInteger<int>() << 16) +
-      (req_version.section('.', 1, 1).toInteger<int>() << 8) + req_version.section('.', 2, 2).toInteger<int>();
+         (req_version.section('.', 1, 1).toInteger<int>() << 8) + req_version.section('.', 2, 2).toInteger<int>();
 
    if (current < required)   {
-
       if (! qApp) {
          new QApplication(argc, argv);
       }
@@ -117,8 +102,74 @@ void cs_require_version(int argc, char *argv[], const char *str)
    }
 }
 
-#ifndef QT_NO_TEXTEDIT
+// file local functions
+static QMessageDialogOptions::Icon helperIcon(QMessageBox::Icon icon)
+{
+   switch (icon) {
+      case QMessageBox::NoIcon:
+         return QMessageDialogOptions::NoIcon;
 
+      case QMessageBox::Information:
+         return QMessageDialogOptions::Information;
+
+      case QMessageBox::Warning:
+         return QMessageDialogOptions::Warning;
+
+      case QMessageBox::Critical:
+         return QMessageDialogOptions::Critical;
+
+      case QMessageBox::Question:
+         return QMessageDialogOptions::Question;
+   }
+
+   return QMessageDialogOptions::NoIcon;
+}
+
+static QPlatformDialogHelper::StandardButtons helperStandardButtons(QMessageBox *q)
+{
+   QPlatformDialogHelper::StandardButtons buttons(int(q->standardButtons()));
+   return buttons;
+}
+
+static QMessageBox::StandardButton showNewMessageBox(QWidget *parent, QMessageBox::Icon icon, const QString &title,
+   const QString &text, QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
+{
+   QMessageBox msgBox(icon, title, text, QMessageBox::NoButton, parent);
+   QDialogButtonBox *buttonBox = msgBox.findChild<QDialogButtonBox *>();
+
+   Q_ASSERT(buttonBox != nullptr);
+
+   uint mask = QMessageBox::FirstButton;
+
+   while (mask <= QMessageBox::LastButton) {
+      uint sb = buttons & mask;
+      mask <<= 1;
+
+      if (sb == 0) {
+         continue;
+      }
+
+      QPushButton *button = msgBox.addButton((QMessageBox::StandardButton)sb);
+
+      // Choose the first accept role as the default
+      if (msgBox.defaultButton()) {
+         continue;
+      }
+
+      if ((defaultButton == QMessageBox::NoButton && buttonBox->buttonRole(button) == QDialogButtonBox::AcceptRole)
+            || (defaultButton != QMessageBox::NoButton && sb == uint(defaultButton))) {
+         msgBox.setDefaultButton(button);
+      }
+   }
+
+   if (msgBox.exec() == -1) {
+      return QMessageBox::Cancel;
+   }
+
+   return msgBox.standardButton(msgBox.clickedButton());
+}
+
+#ifndef QT_NO_TEXTEDIT
 class QMessageBoxDetailsText : public QWidget
 {
    GUI_CS_OBJECT(QMessageBoxDetailsText)
@@ -154,6 +205,7 @@ class QMessageBoxDetailsText : public QWidget
       line->setFrameShadow(QFrame::Sunken);
 
       layout->addWidget(line);
+
       textEdit = new TextEdit();
       textEdit->setFixedHeight(100);
       textEdit->setFocusPolicy(Qt::NoFocus);
@@ -162,14 +214,6 @@ class QMessageBoxDetailsText : public QWidget
       setLayout(layout);
 
       connect(textEdit, &TextEdit::copyAvailable, this, &QMessageBoxDetailsText::textCopyAvailable);
-   }
-
-   void setText(const QString &text) {
-      textEdit->setPlainText(text);
-   }
-
-   QString text() const {
-      return textEdit->toPlainText();
    }
 
    bool copy() {
@@ -181,12 +225,21 @@ class QMessageBoxDetailsText : public QWidget
       }
 
       textEdit->copy();
+
       return true;
 #endif
    }
 
+   void setText(const QString &text) {
+      textEdit->setPlainText(text);
+   }
+
    void selectAll() {
       textEdit->selectAll();
+   }
+
+   QString text() const {
+      return textEdit->toPlainText();
    }
 
  private:
@@ -221,14 +274,17 @@ class DetailButton : public QPushButton
 
       const QFontMetrics fm = fontMetrics();
       opt.text = label(ShowLabel);
-      QSize sz = fm.size(Qt::TextShowMnemonic, opt.text);
-      QSize ret = style()->sizeFromContents(QStyle::CT_PushButton, &opt, sz, this).expandedTo(QApplication::globalStrut());
+
+      QSize sz     = fm.size(Qt::TextShowMnemonic, opt.text);
+      QSize retval = style()->sizeFromContents(QStyle::CT_PushButton, &opt, sz, this).expandedTo(QApplication::globalStrut());
+
       opt.text = label(HideLabel);
       sz = fm.size(Qt::TextShowMnemonic, opt.text);
 
-      ret = ret.expandedTo(style()->sizeFromContents(QStyle::CT_PushButton, &opt, sz, this).
+      retval = retval.expandedTo(style()->sizeFromContents(QStyle::CT_PushButton, &opt, sz, this).
             expandedTo(QApplication::globalStrut()));
-      return ret;
+
+      return retval;
    }
 };
 
@@ -238,74 +294,135 @@ class QMessageBoxPrivate : public QDialogPrivate
 
  public:
    QMessageBoxPrivate()
-      : escapeButton(nullptr), defaultButton(nullptr), checkbox(nullptr), clickedButton(nullptr), detailsButton(nullptr),
+      : autoAddOkButton(true), clickedButton(nullptr), detectedEscapeButton(nullptr), escapeButton(nullptr),
+        informativeLabel(nullptr), checkbox(nullptr), defaultButton(nullptr), detailsButton(nullptr),
+
 #ifndef QT_NO_TEXTEDIT
         detailsText(nullptr),
 #endif
-        compatMode(false), autoAddOkButton(true), detectedEscapeButton(nullptr), informativeLabel(nullptr),
         options(new QMessageDialogOptions)
-   {
-   }
-
-   void init(const QString &title = QString(), const QString &text = QString());
-   void setupLayout();
-   void _q_buttonClicked(QAbstractButton *);
-   void _q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role);
-
-   QAbstractButton *findButton(int button0, int button1, int button2, int flags);
-   void addOldButtons(int button0, int button1, int button2);
-
-   QAbstractButton *abstractButtonForId(int id) const;
-   int execReturnCode(QAbstractButton *button);
+   { }
 
    void detectEscapeButton();
-   void updateSize();
+   int execReturnCode(QAbstractButton *button);
+
+   void init(const QString &title = QString(), const QString &text = QString());
    int layoutMinimumWidth();
+
    void retranslateStrings();
+   void setupLayout();
 
-   static int showOldMessageBox(QWidget *parent, QMessageBox::Icon icon, const QString &title, const QString &text,
-      int button0, int button1, int button2);
+   void updateSize();
 
-   static int showOldMessageBox(QWidget *parent, QMessageBox::Icon icon, const QString &title, const QString &text,
-      const QString &button0Text, const QString &button1Text, const QString &button2Text,
-      int defaultButtonNumber, int escapeButtonNumber);
-
-   static QMessageBox::StandardButton showNewMessageBox(QWidget *parent,
-      QMessageBox::Icon icon, const QString &title, const QString &text,
-      QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton);
+   void q_buttonClicked(QAbstractButton *);
+   void q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role);
 
    static QPixmap standardIcon(QMessageBox::Icon icon, QMessageBox *mb);
 
-   QLabel *label;
-   QMessageBox::Icon icon;
-   QLabel *iconLabel;
-   QDialogButtonBox *buttonBox;
-   QList<QAbstractButton *> customButtonList;
-   QAbstractButton *escapeButton;
-   QPushButton *defaultButton;
-   QCheckBox *checkbox;
+   bool autoAddOkButton;
+
    QAbstractButton *clickedButton;
+   QAbstractButton *detectedEscapeButton;
+   QAbstractButton *escapeButton;
+
+   QLabel *label;
+   QLabel *iconLabel;
+   QLabel *informativeLabel;
+
+   QMessageBox::Icon icon;
+
+   QCheckBox *checkbox;
+   QDialogButtonBox *buttonBox;
+   QPushButton *defaultButton;
+
    DetailButton *detailsButton;
 
 #ifndef QT_NO_TEXTEDIT
    QMessageBoxDetailsText *detailsText;
 #endif
 
-   bool compatMode;
-   bool autoAddOkButton;
-   QAbstractButton *detectedEscapeButton;
-   QLabel *informativeLabel;
-   QPointer<QObject> receiverToDisconnectOnClose;
    QString memberToDisconnectOnClose;
    QString signalToDisconnectOnClose;
 
+   QList<QAbstractButton *> customButtonList;
+
+   QPointer<QObject> receiverToDisconnectOnClose;
    QSharedPointer<QMessageDialogOptions> options;
 
  private:
-   void initHelper(QPlatformDialogHelper *) override;
    void helperPrepareShow(QPlatformDialogHelper *) override;
    void helperDone(QDialog::DialogCode, QPlatformDialogHelper *) override;
+   void initHelper(QPlatformDialogHelper *) override;
 };
+
+void QMessageBoxPrivate::detectEscapeButton()
+{
+   if (escapeButton) {
+      // escape button explicitly set
+      detectedEscapeButton = escapeButton;
+      return;
+   }
+
+   // Cancel button automatically becomes escape button
+   detectedEscapeButton = buttonBox->button(QDialogButtonBox::Cancel);
+   if (detectedEscapeButton) {
+      return;
+   }
+
+   // If there is only one button, make it the escape button
+   const QList<QAbstractButton *> buttons = buttonBox->buttons();
+   if (buttons.count() == 1) {
+      detectedEscapeButton = buttons.first();
+      return;
+   }
+
+   // if the message box has one RejectRole button, make it the escape button
+   for (int i = 0; i < buttons.count(); i++) {
+      if (buttonBox->buttonRole(buttons.at(i)) == QDialogButtonBox::RejectRole) {
+
+         if (detectedEscapeButton) {
+            // already detected
+            detectedEscapeButton = nullptr;
+            break;
+         }
+         detectedEscapeButton = buttons.at(i);
+      }
+   }
+
+   if (detectedEscapeButton) {
+      return;
+   }
+
+   // if the message box has one NoRole button, make it the escape button
+   for (int i = 0; i < buttons.count(); i++) {
+      if (buttonBox->buttonRole(buttons.at(i)) == QDialogButtonBox::NoRole) {
+
+         if (detectedEscapeButton) {
+            // already detected
+            detectedEscapeButton = nullptr;
+            break;
+         }
+         detectedEscapeButton = buttons.at(i);
+      }
+   }
+}
+
+int QMessageBoxPrivate::execReturnCode(QAbstractButton *button)
+{
+   int retval = buttonBox->standardButton(button);
+
+   if (retval == QMessageBox::NoButton) {
+      retval = customButtonList.indexOf(button);    // if button is a nullptr this will set retval to InvalidRole
+   }
+
+   return retval;
+}
+
+QString QMessageBox::informativeText() const
+{
+   Q_D(const QMessageBox);
+   return d->informativeLabel ? d->informativeLabel->text() : QString();
+}
 
 void QMessageBoxPrivate::init(const QString &title, const QString &text)
 {
@@ -313,7 +430,9 @@ void QMessageBoxPrivate::init(const QString &title, const QString &text)
 
    label = new QLabel;
    label->setObjectName("qt_msgbox_label");
-   label->setTextInteractionFlags(Qt::TextInteractionFlags(q->style()->styleHint(QStyle::SH_MessageBox_TextInteractionFlags, nullptr, q)));
+
+   label->setTextInteractionFlags(Qt::TextInteractionFlags(q->style()->
+         styleHint(QStyle::SH_MessageBox_TextInteractionFlags, nullptr, q)));
 
    label->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
    label->setOpenExternalLinks(true);
@@ -326,10 +445,10 @@ void QMessageBoxPrivate::init(const QString &title, const QString &text)
    buttonBox->setObjectName("qt_msgbox_buttonbox");
    buttonBox->setCenterButtons(q->style()->styleHint(QStyle::SH_MessageBox_CenterButtons, nullptr, q));
 
-   QObject::connect(buttonBox, &QDialogButtonBox::clicked, q, &QMessageBox::_q_buttonClicked);
+   QObject::connect(buttonBox, &QDialogButtonBox::clicked, q, &QMessageBox::q_buttonClicked);
 
    setupLayout();
-   if (!title.isEmpty() || !text.isEmpty()) {
+   if (! title.isEmpty() || ! text.isEmpty()) {
       q->setWindowTitle(title);
       q->setText(text);
    }
@@ -345,9 +464,25 @@ void QMessageBoxPrivate::init(const QString &title, const QString &text)
    icon = QMessageBox::NoIcon;
 }
 
+int QMessageBoxPrivate::layoutMinimumWidth()
+{
+   m_widgetLayout->activate();
+   return m_widgetLayout->totalMinimumSize().width();
+}
+
+void QMessageBoxPrivate::retranslateStrings()
+{
+#ifndef QT_NO_TEXTEDIT
+   if (detailsButton != nullptr) {
+      detailsButton->setLabel(detailsText->isHidden() ? ShowLabel : HideLabel);
+   }
+#endif
+}
+
 void QMessageBoxPrivate::setupLayout()
 {
    Q_Q(QMessageBox);
+
    delete q->layout();
 
    QGridLayout *grid = new QGridLayout;
@@ -368,13 +503,14 @@ void QMessageBoxPrivate::setupLayout()
    grid->addItem(indentSpacer, 0, hasIcon ? 1 : 0, 2, 1);
    grid->addWidget(label, 0, hasIcon ? 2 : 1, 1, 1);
 
-   if (informativeLabel) {
+   if (informativeLabel != nullptr) {
 #ifndef Q_OS_DARWIN
       informativeLabel->setContentsMargins(0, 7, 0, 7);
 #endif
       grid->addWidget(informativeLabel, 1, hasIcon ? 2 : 1, 1, 1);
    }
-   if (checkbox) {
+
+   if (checkbox != nullptr) {
       grid->addWidget(checkbox, informativeLabel ? 2 : 1, hasIcon ? 2 : 1, 1, 1, Qt::AlignLeft);
 #ifdef Q_OS_DARWIN
       grid->addItem(new QSpacerItem(1, 15, QSizePolicy::Fixed, QSizePolicy::Fixed), grid->rowCount(), 0);
@@ -382,6 +518,7 @@ void QMessageBoxPrivate::setupLayout()
       grid->addItem(new QSpacerItem(1, 7, QSizePolicy::Fixed, QSizePolicy::Fixed), grid->rowCount(), 0);
 #endif
    }
+
 #ifdef Q_OS_DARWIN
    grid->addWidget(buttonBox, grid->rowCount(), hasIcon ? 2 : 1, 1, 1);
    grid->setMargin(0);
@@ -396,20 +533,62 @@ void QMessageBoxPrivate::setupLayout()
    grid->addWidget(buttonBox, grid->rowCount(), 0, 1, grid->columnCount());
 #endif
 
-   if (detailsText) {
+   if (detailsText != nullptr) {
       grid->addWidget(detailsText, grid->rowCount(), 0, 1, grid->columnCount());
    }
 
    grid->setSizeConstraint(QLayout::SetNoConstraint);
    q->setLayout(grid);
+
    retranslateStrings();
    updateSize();
 }
 
-int QMessageBoxPrivate::layoutMinimumWidth()
+QPixmap QMessageBoxPrivate::standardIcon(QMessageBox::Icon icon, QMessageBox *mb)
 {
-   m_widgetLayout->activate();
-   return m_widgetLayout->totalMinimumSize().width();
+   QStyle *style = mb ? mb->style() : QApplication::style();
+   int iconSize  = style->pixelMetric(QStyle::PM_MessageBoxIconSize, nullptr, mb);
+
+   QIcon tmpIcon;
+
+   switch (icon) {
+      case QMessageBox::Information:
+         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxInformation, nullptr, mb);
+         break;
+
+      case QMessageBox::Warning:
+         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxWarning, nullptr, mb);
+         break;
+
+      case QMessageBox::Critical:
+         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxCritical, nullptr, mb);
+         break;
+
+      case QMessageBox::Question:
+         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxQuestion, nullptr, mb);
+         break;
+
+      default:
+         break;
+   }
+
+   if (! tmpIcon.isNull()) {
+      QWindow *window = nullptr;
+
+      if (mb != nullptr) {
+         window = mb->windowHandle();
+
+         if (window == nullptr) {
+            if (const QWidget *nativeParent = mb->nativeParentWidget()) {
+               window = nativeParent->windowHandle();
+            }
+         }
+      }
+
+      return tmpIcon.pixmap(window, QSize(iconSize, iconSize));
+   }
+
+   return QPixmap();
 }
 
 void QMessageBoxPrivate::updateSize()
@@ -437,7 +616,7 @@ void QMessageBoxPrivate::updateSize()
 
 #endif
 
-   if (informativeLabel) {
+   if (informativeLabel != nullptr) {
       informativeLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
    }
 
@@ -461,7 +640,7 @@ void QMessageBoxPrivate::updateSize()
       }
    }
 
-   if (informativeLabel) {
+   if (informativeLabel != nullptr) {
       label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
 
       QSizePolicy policy(QSizePolicy::Minimum, QSizePolicy::Preferred);
@@ -496,59 +675,18 @@ void QMessageBoxPrivate::updateSize()
 
    m_widgetLayout->activate();
    int height = (m_widgetLayout->hasHeightForWidth()) ? m_widgetLayout->totalHeightForWidth(width)
-      : m_widgetLayout->totalMinimumSize().height();
+         : m_widgetLayout->totalMinimumSize().height();
 
    q->setFixedSize(width, height);
    QCoreApplication::removePostedEvents(q, QEvent::LayoutRequest);
 }
 
-static int oldButton(int button)
-{
-   switch (button & QMessageBox::ButtonMask) {
-      case QMessageBox::Ok:
-         return Old_Ok;
-      case QMessageBox::Cancel:
-         return Old_Cancel;
-      case QMessageBox::Yes:
-         return Old_Yes;
-      case QMessageBox::No:
-         return Old_No;
-      case QMessageBox::Abort:
-         return Old_Abort;
-      case QMessageBox::Retry:
-         return Old_Retry;
-      case QMessageBox::Ignore:
-         return Old_Ignore;
-      case QMessageBox::YesToAll:
-         return Old_YesAll;
-      case QMessageBox::NoToAll:
-         return Old_NoAll;
-      default:
-         return 0;
-   }
-}
-
-int QMessageBoxPrivate::execReturnCode(QAbstractButton *button)
-{
-   int ret = buttonBox->standardButton(button);
-
-   if (ret == QMessageBox::NoButton) {
-      ret = customButtonList.indexOf(button);    // if button == nullptr, sets to InvalidRole
-
-   } else if (compatMode) {
-      ret = oldButton(ret);
-
-   }
-
-   return ret;
-}
-
-void QMessageBoxPrivate::_q_buttonClicked(QAbstractButton *button)
+void QMessageBoxPrivate::q_buttonClicked(QAbstractButton *button)
 {
    Q_Q(QMessageBox);
 
 #ifndef QT_NO_TEXTEDIT
-   if (detailsButton && detailsText && button == detailsButton) {
+   if (detailsButton != nullptr && detailsText && button == detailsButton) {
       detailsButton->setLabel(detailsText->isHidden() ? HideLabel : ShowLabel);
       detailsText->setHidden(!detailsText->isHidden());
       updateSize();
@@ -560,7 +698,7 @@ void QMessageBoxPrivate::_q_buttonClicked(QAbstractButton *button)
       q->done(execReturnCode(button)); // does not trigger closeEvent
       emit q->buttonClicked(button);
 
-      if (receiverToDisconnectOnClose) {
+      if (receiverToDisconnectOnClose != nullptr) {
          QObject::disconnect(q, signalToDisconnectOnClose, receiverToDisconnectOnClose, memberToDisconnectOnClose);
 
          receiverToDisconnectOnClose = nullptr;
@@ -571,7 +709,7 @@ void QMessageBoxPrivate::_q_buttonClicked(QAbstractButton *button)
    }
 }
 
-void QMessageBoxPrivate::_q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role)
+void QMessageBoxPrivate::q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role)
 {
    (void) role;
 
@@ -579,16 +717,34 @@ void QMessageBoxPrivate::_q_clicked(QPlatformDialogHelper::StandardButton button
    q->done(button);
 }
 
-void QMessageBox::_q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role)
+void QMessageBoxPrivate::helperPrepareShow(QPlatformDialogHelper *)
 {
-   Q_D(QMessageBox);
-   d->_q_clicked(button, role);
+   Q_Q(QMessageBox);
+
+   options->setWindowTitle(q->windowTitle());
+   options->setText(q->text());
+   options->setInformativeText(q->informativeText());
+   options->setDetailedText(q->detailedText());
+   options->setIcon(helperIcon(q->icon()));
+   options->setStandardButtons(helperStandardButtons(q));
 }
 
-void QMessageBox::_q_buttonClicked(QAbstractButton *button)
+void QMessageBoxPrivate::helperDone(QDialog::DialogCode code, QPlatformDialogHelper *)
 {
-   Q_D(QMessageBox);
-   d->_q_buttonClicked(button);
+   Q_Q(QMessageBox);
+   clickedButton = q->button(QMessageBox::StandardButton(code));
+}
+
+void QMessageBoxPrivate::initHelper(QPlatformDialogHelper *obj)
+{
+   Q_Q(QMessageBox);
+
+   QPlatformMessageDialogHelper *tmp = dynamic_cast<QPlatformMessageDialogHelper *>(obj);
+
+   if (tmp != nullptr) {
+      QObject::connect(tmp, &QPlatformMessageDialogHelper::clicked, q, &QMessageBox::q_clicked);
+      tmp->setOptions(options);
+   }
 }
 
 // **
@@ -624,7 +780,7 @@ void QMessageBox::addButton(QAbstractButton *button, ButtonRole role)
 {
    Q_D(QMessageBox);
 
-   if (! button) {
+   if (button == nullptr) {
       return;
    }
 
@@ -650,58 +806,12 @@ QPushButton *QMessageBox::addButton(StandardButton button)
    Q_D(QMessageBox);
 
    QPushButton *pushButton = d->buttonBox->addButton((QDialogButtonBox::StandardButton)button);
-   if (pushButton) {
+
+   if (pushButton != nullptr) {
       d->autoAddOkButton = false;
    }
 
    return pushButton;
-}
-
-void QMessageBox::removeButton(QAbstractButton *button)
-{
-   Q_D(QMessageBox);
-
-   d->customButtonList.removeAll(button);
-   if (d->escapeButton == button) {
-      d->escapeButton = nullptr;
-   }
-
-   if (d->defaultButton == button) {
-      d->defaultButton = nullptr;
-   }
-
-   d->buttonBox->removeButton(button);
-   d->updateSize();
-}
-
-void QMessageBox::setStandardButtons(StandardButtons buttons)
-{
-   Q_D(QMessageBox);
-   d->buttonBox->setStandardButtons(QDialogButtonBox::StandardButtons(int(buttons)));
-
-   QList<QAbstractButton *> buttonList = d->buttonBox->buttons();
-   if (! buttonList.contains(d->escapeButton)) {
-      d->escapeButton = nullptr;
-   }
-
-   if (!buttonList.contains(d->defaultButton)) {
-      d->defaultButton = nullptr;
-   }
-
-   d->autoAddOkButton = false;
-   d->updateSize();
-}
-
-QMessageBox::StandardButtons QMessageBox::standardButtons() const
-{
-   Q_D(const QMessageBox);
-   return QMessageBox::StandardButtons(int(d->buttonBox->standardButtons()));
-}
-
-QMessageBox::StandardButton QMessageBox::standardButton(QAbstractButton *button) const
-{
-   Q_D(const QMessageBox);
-   return (QMessageBox::StandardButton)d->buttonBox->standardButton(button);
 }
 
 QAbstractButton *QMessageBox::button(StandardButton which) const
@@ -710,248 +820,29 @@ QAbstractButton *QMessageBox::button(StandardButton which) const
    return d->buttonBox->button(QDialogButtonBox::StandardButton(which));
 }
 
-QAbstractButton *QMessageBox::escapeButton() const
+QMessageBox::ButtonRole QMessageBox::buttonRole(QAbstractButton *button) const
 {
    Q_D(const QMessageBox);
-   return d->escapeButton;
+   return QMessageBox::ButtonRole(d->buttonBox->buttonRole(button));
 }
 
-void QMessageBox::setEscapeButton(QAbstractButton *button)
-{
-   Q_D(QMessageBox);
-   if (d->buttonBox->buttons().contains(button)) {
-      d->escapeButton = button;
-   }
-}
-
-void QMessageBox::setEscapeButton(QMessageBox::StandardButton button)
-{
-   Q_D(QMessageBox);
-   setEscapeButton(d->buttonBox->button(QDialogButtonBox::StandardButton(button)));
-}
-
-void QMessageBoxPrivate::detectEscapeButton()
-{
-   if (escapeButton) { // escape button explicitly set
-      detectedEscapeButton = escapeButton;
-      return;
-   }
-
-   // Cancel button automatically becomes escape button
-   detectedEscapeButton = buttonBox->button(QDialogButtonBox::Cancel);
-   if (detectedEscapeButton) {
-      return;
-   }
-
-   // If there is only one button, make it the escape button
-   const QList<QAbstractButton *> buttons = buttonBox->buttons();
-   if (buttons.count() == 1) {
-      detectedEscapeButton = buttons.first();
-      return;
-   }
-
-   // if the message box has one RejectRole button, make it the escape button
-   for (int i = 0; i < buttons.count(); i++) {
-      if (buttonBox->buttonRole(buttons.at(i)) == QDialogButtonBox::RejectRole) {
-
-         if (detectedEscapeButton) {
-            // already detected
-            detectedEscapeButton = nullptr;
-            break;
-         }
-         detectedEscapeButton = buttons.at(i);
-      }
-   }
-   if (detectedEscapeButton) {
-      return;
-   }
-
-   // if the message box has one NoRole button, make it the escape button
-   for (int i = 0; i < buttons.count(); i++) {
-      if (buttonBox->buttonRole(buttons.at(i)) == QDialogButtonBox::NoRole) {
-
-         if (detectedEscapeButton) {
-            // already detected
-            detectedEscapeButton = nullptr;
-            break;
-         }
-         detectedEscapeButton = buttons.at(i);
-      }
-   }
-}
-
-QAbstractButton *QMessageBox::clickedButton() const
+QList<QAbstractButton *> QMessageBox::buttons() const
 {
    Q_D(const QMessageBox);
-   return d->clickedButton;
+   return d->buttonBox->buttons();
 }
 
-QPushButton *QMessageBox::defaultButton() const
+QString QMessageBox::buttonText(StandardButton buttonId) const
 {
-   Q_D(const QMessageBox);
-   return d->defaultButton;
-}
+   QString retval;
 
-void QMessageBox::setDefaultButton(QPushButton *button)
-{
-   Q_D(QMessageBox);
-   if (!d->buttonBox->buttons().contains(button)) {
-      return;
-   }
-   d->defaultButton = button;
-   button->setDefault(true);
-   button->setFocus();
-}
+   QAbstractButton *tmp = button(buttonId);
 
-void QMessageBox::setDefaultButton(QMessageBox::StandardButton button)
-{
-   Q_D(QMessageBox);
-   setDefaultButton(d->buttonBox->button(QDialogButtonBox::StandardButton(button)));
-}
-
-void QMessageBox::setCheckBox(QCheckBox *cb)
-{
-   Q_D(QMessageBox);
-
-   if (cb == d->checkbox) {
-      return;
+   if (tmp != nullptr) {
+      retval = tmp->text();
    }
 
-   if (d->checkbox) {
-      d->checkbox->hide();
-      layout()->removeWidget(d->checkbox);
-      if (d->checkbox->parentWidget() == this) {
-         d->checkbox->setParent(nullptr);
-         d->checkbox->deleteLater();
-      }
-   }
-   d->checkbox = cb;
-   if (d->checkbox) {
-      QSizePolicy sp = d->checkbox->sizePolicy();
-      sp.setHorizontalPolicy(QSizePolicy::MinimumExpanding);
-      d->checkbox->setSizePolicy(sp);
-   }
-   d->setupLayout();
-}
-QCheckBox *QMessageBox::checkBox() const
-{
-   Q_D(const QMessageBox);
-   return d->checkbox;
-}
-QString QMessageBox::text() const
-{
-   Q_D(const QMessageBox);
-   return d->label->text();
-}
-
-void QMessageBox::setText(const QString &text)
-{
-   Q_D(QMessageBox);
-
-   d->label->setText(text);
-
-   d->label->setWordWrap(d->label->textFormat() == Qt::RichText ||
-      (d->label->textFormat() == Qt::AutoText && Qt::mightBeRichText(text)));
-
-   d->updateSize();
-}
-
-QMessageBox::Icon QMessageBox::icon() const
-{
-   Q_D(const QMessageBox);
-
-   return d->icon;
-}
-
-void QMessageBox::setIcon(Icon icon)
-{
-   Q_D(QMessageBox);
-
-   setIconPixmap(QMessageBoxPrivate::standardIcon((QMessageBox::Icon)icon, this));
-   d->icon = icon;
-}
-
-QPixmap QMessageBox::iconPixmap() const
-{
-   Q_D(const QMessageBox);
-
-   if (d->iconLabel && d->iconLabel->pixmap()) {
-      return *d->iconLabel->pixmap();
-   }
-   return QPixmap();
-}
-
-void QMessageBox::setIconPixmap(const QPixmap &pixmap)
-{
-   Q_D(QMessageBox);
-
-   d->iconLabel->setPixmap(pixmap);
-   d->icon = NoIcon;
-   d->setupLayout();
-}
-
-Qt::TextFormat QMessageBox::textFormat() const
-{
-   Q_D(const QMessageBox);
-   return d->label->textFormat();
-}
-
-void QMessageBox::setTextFormat(Qt::TextFormat format)
-{
-   Q_D(QMessageBox);
-   d->label->setTextFormat(format);
-   d->label->setWordWrap(format == Qt::RichText ||
-      (format == Qt::AutoText && Qt::mightBeRichText(d->label->text())));
-   d->updateSize();
-}
-
-Qt::TextInteractionFlags QMessageBox::textInteractionFlags() const
-{
-    Q_D(const QMessageBox);
-    return d->label->textInteractionFlags();
-}
-
-void QMessageBox::setTextInteractionFlags(Qt::TextInteractionFlags flags)
-{
-    Q_D(QMessageBox);
-    d->label->setTextInteractionFlags(flags);
-}
-
-bool QMessageBox::event(QEvent *e)
-{
-   bool result = QDialog::event(e);
-
-   switch (e->type()) {
-      case QEvent::LayoutRequest:
-         d_func()->updateSize();
-         break;
-      case QEvent::LanguageChange:
-         d_func()->retranslateStrings();
-         break;
-      default:
-         break;
-   }
-   return result;
-}
-
-void QMessageBox::resizeEvent(QResizeEvent *event)
-{
-   QDialog::resizeEvent(event);
-}
-
-
-void QMessageBox::closeEvent(QCloseEvent *e)
-{
-   Q_D(QMessageBox);
-
-   if (!d->detectedEscapeButton) {
-      e->ignore();
-      return;
-   }
-
-   QDialog::closeEvent(e);
-   d->clickedButton = d->detectedEscapeButton;
-   setResult(d->execReturnCode(d->detectedEscapeButton));
+   return retval;
 }
 
 void QMessageBox::changeEvent(QEvent *ev)
@@ -963,6 +854,7 @@ void QMessageBox::changeEvent(QEvent *ev)
          if (d->icon != NoIcon) {
             setIcon(d->icon);
          }
+
          Qt::TextInteractionFlags flags(style()->styleHint(QStyle::SH_MessageBox_TextInteractionFlags, nullptr, this));
          d->label->setTextInteractionFlags(flags);
          d->buttonBox->setCenterButtons(style()->styleHint(QStyle::SH_MessageBox_CenterButtons, nullptr, this));
@@ -982,12 +874,98 @@ void QMessageBox::changeEvent(QEvent *ev)
          d->label->setFont(f);
       }
 #endif
+         break;
+
       default:
          break;
    }
+
    QDialog::changeEvent(ev);
 }
 
+QCheckBox *QMessageBox::checkBox() const
+{
+   Q_D(const QMessageBox);
+   return d->checkbox;
+}
+
+QAbstractButton *QMessageBox::clickedButton() const
+{
+   Q_D(const QMessageBox);
+   return d->clickedButton;
+}
+
+void QMessageBox::closeEvent(QCloseEvent *e)
+{
+   Q_D(QMessageBox);
+
+   if (d->detectedEscapeButton == nullptr) {
+      e->ignore();
+      return;
+   }
+
+   QDialog::closeEvent(e);
+   d->clickedButton = d->detectedEscapeButton;
+   setResult(d->execReturnCode(d->detectedEscapeButton));
+}
+
+QPushButton *QMessageBox::defaultButton() const
+{
+   Q_D(const QMessageBox);
+   return d->defaultButton;
+}
+
+#ifndef QT_NO_TEXTEDIT
+QString QMessageBox::detailedText() const
+{
+   Q_D(const QMessageBox);
+   return d->detailsText ? d->detailsText->text() : QString();
+}
+#endif
+
+QAbstractButton *QMessageBox::escapeButton() const
+{
+   Q_D(const QMessageBox);
+   return d->escapeButton;
+}
+
+bool QMessageBox::event(QEvent *e)
+{
+   bool result = QDialog::event(e);
+
+   switch (e->type()) {
+      case QEvent::LayoutRequest:
+         d_func()->updateSize();
+         break;
+
+      case QEvent::LanguageChange:
+         d_func()->retranslateStrings();
+         break;
+
+      default:
+         break;
+   }
+
+   return result;
+}
+
+QMessageBox::Icon QMessageBox::icon() const
+{
+   Q_D(const QMessageBox);
+
+   return d->icon;
+}
+
+QPixmap QMessageBox::iconPixmap() const
+{
+   Q_D(const QMessageBox);
+
+   if (d->iconLabel != nullptr && d->iconLabel->pixmap()) {
+      return *d->iconLabel->pixmap();
+   }
+
+   return QPixmap();
+}
 
 void QMessageBox::keyPressEvent(QKeyEvent *e)
 {
@@ -995,8 +973,7 @@ void QMessageBox::keyPressEvent(QKeyEvent *e)
 
    if (e->matches(QKeySequence::Cancel)) {
 
-
-      if (d->detectedEscapeButton) {
+      if (d->detectedEscapeButton != nullptr) {
 
 #ifdef Q_OS_DARWIN
          d->detectedEscapeButton->animateClick();
@@ -1013,7 +990,7 @@ void QMessageBox::keyPressEvent(QKeyEvent *e)
 
 #if ! defined(QT_NO_TEXTEDIT)
    if (e == QKeySequence::Copy) {
-      if (d->detailsText && d->detailsText->isVisible() && d->detailsText->copy()) {
+      if (d->detailsText != nullptr && d->detailsText->isVisible() && d->detailsText->copy()) {
          e->setAccepted(true);
          return;
       }
@@ -1034,7 +1011,7 @@ void QMessageBox::keyPressEvent(QKeyEvent *e)
       textToCopy += windowTitle() + separator; // title
       textToCopy += d->label->text() + separator; // text
 
-      if (d->informativeLabel) {
+      if (d->informativeLabel != nullptr) {
          textToCopy += d->informativeLabel->text() + separator;
       }
 
@@ -1048,7 +1025,7 @@ void QMessageBox::keyPressEvent(QKeyEvent *e)
       textToCopy += buttonTexts + separator;
 
 #ifndef QT_NO_TEXTEDIT
-      if (d->detailsText) {
+      if (d->detailsText != nullptr) {
          textToCopy += d->detailsText->text() + separator;
       }
 #endif
@@ -1061,10 +1038,10 @@ void QMessageBox::keyPressEvent(QKeyEvent *e)
 #endif // ! QT_NO_CLIPBOARD && ! QT_NO_SHORTCUT
 
 #ifndef QT_NO_SHORTCUT
-   if (!(e->modifiers() & (Qt::AltModifier | Qt::ControlModifier | Qt::MetaModifier))) {
+   if (! (e->modifiers() & (Qt::AltModifier | Qt::ControlModifier | Qt::MetaModifier))) {
       int key = e->key() & ~Qt::KeyboardModifierMask;
 
-      if (key) {
+      if (key != 0) {
          const QList<QAbstractButton *> buttons = d->buttonBox->buttons();
 
          for (int i = 0; i < buttons.count(); ++i) {
@@ -1087,8 +1064,15 @@ void QMessageBox::open(QObject *receiver, const QString &member)
 {
    Q_D(QMessageBox);
 
-   const QString &signal = ! member.isEmpty() && member.contains('*') ?
-      QString("buttonClicked(QAbstractButton*)") : QString("finished(int)");
+   QString signal;
+
+   if (member.contains('*'))  {
+      signal = QString("buttonClicked(QAbstractButton*)");
+
+   } else {
+      signal = QString("finished(int)");
+
+   }
 
    connect(this, signal, receiver, member);
 
@@ -1099,16 +1083,265 @@ void QMessageBox::open(QObject *receiver, const QString &member)
    QDialog::open();
 }
 
-QList<QAbstractButton *> QMessageBox::buttons() const
+void QMessageBox::removeButton(QAbstractButton *button)
 {
-   Q_D(const QMessageBox);
-   return d->buttonBox->buttons();
+   Q_D(QMessageBox);
+
+   d->customButtonList.removeAll(button);
+   if (d->escapeButton == button) {
+      d->escapeButton = nullptr;
+   }
+
+   if (d->defaultButton == button) {
+      d->defaultButton = nullptr;
+   }
+
+   d->buttonBox->removeButton(button);
+   d->updateSize();
 }
 
-QMessageBox::ButtonRole QMessageBox::buttonRole(QAbstractButton *button) const
+void QMessageBox::resizeEvent(QResizeEvent *event)
 {
-   Q_D(const QMessageBox);
-   return QMessageBox::ButtonRole(d->buttonBox->buttonRole(button));
+   QDialog::resizeEvent(event);
+}
+
+void QMessageBox::setButtonText(StandardButton buttonId, const QString &text)
+{
+   QAbstractButton *tmp = button(buttonId);
+
+   if (tmp != nullptr) {
+      tmp->setText(text);
+   }
+}
+
+void QMessageBox::setCheckBox(QCheckBox *cb)
+{
+   Q_D(QMessageBox);
+
+   if (cb == d->checkbox) {
+      return;
+   }
+
+   if (d->checkbox != nullptr) {
+      d->checkbox->hide();
+      layout()->removeWidget(d->checkbox);
+
+      if (d->checkbox->parentWidget() == this) {
+         d->checkbox->setParent(nullptr);
+         d->checkbox->deleteLater();
+      }
+   }
+
+   d->checkbox = cb;
+
+   if (d->checkbox != nullptr) {
+      QSizePolicy sp = d->checkbox->sizePolicy();
+      sp.setHorizontalPolicy(QSizePolicy::MinimumExpanding);
+      d->checkbox->setSizePolicy(sp);
+   }
+
+   d->setupLayout();
+}
+
+void QMessageBox::setDefaultButton(QPushButton *button)
+{
+   Q_D(QMessageBox);
+
+   if (! d->buttonBox->buttons().contains(button)) {
+      return;
+   }
+
+   d->defaultButton = button;
+   button->setDefault(true);
+   button->setFocus();
+}
+
+void QMessageBox::setDefaultButton(QMessageBox::StandardButton button)
+{
+   Q_D(QMessageBox);
+   setDefaultButton(d->buttonBox->button(QDialogButtonBox::StandardButton(button)));
+}
+
+#ifndef QT_NO_TEXTEDIT
+void QMessageBox::setDetailedText(const QString &text)
+{
+   Q_D(QMessageBox);
+
+   if (text.isEmpty()) {
+      if (d->detailsText != nullptr) {
+         d->detailsText->hide();
+         d->detailsText->deleteLater();
+      }
+
+      d->detailsText = nullptr;
+      removeButton(d->detailsButton);
+
+      if (d->detailsButton != nullptr) {
+         d->detailsButton->hide();
+         d->detailsButton->deleteLater();
+      }
+
+      d->detailsButton = nullptr;
+
+   } else {
+
+      if (d->detailsText == nullptr) {
+         d->detailsText = new QMessageBoxDetailsText(this);
+         d->detailsText->hide();
+      }
+
+      if (d->detailsButton == nullptr ) {
+         const bool autoAddOkButton = d->autoAddOkButton;
+         d->detailsButton = new DetailButton(this);
+         addButton(d->detailsButton, QMessageBox::ActionRole);
+         d->autoAddOkButton = autoAddOkButton;
+      }
+
+      d->detailsText->setText(text);
+   }
+
+   d->setupLayout();
+}
+#endif
+
+void QMessageBox::setEscapeButton(QAbstractButton *button)
+{
+   Q_D(QMessageBox);
+
+   if (d->buttonBox->buttons().contains(button)) {
+      d->escapeButton = button;
+   }
+}
+
+void QMessageBox::setEscapeButton(QMessageBox::StandardButton button)
+{
+   Q_D(QMessageBox);
+   setEscapeButton(d->buttonBox->button(QDialogButtonBox::StandardButton(button)));
+}
+
+void QMessageBox::setInformativeText(const QString &text)
+{
+   Q_D(QMessageBox);
+
+   if (text.isEmpty()) {
+      if (d->informativeLabel != nullptr) {
+         d->informativeLabel->hide();
+         d->informativeLabel->deleteLater();
+      }
+
+      d->informativeLabel = nullptr;
+
+   } else {
+      if (d->informativeLabel == nullptr) {
+         QLabel *label = new QLabel;
+         label->setObjectName("qt_msgbox_informativelabel");
+
+         label->setTextInteractionFlags(Qt::TextInteractionFlags(style()->
+               styleHint(QStyle::SH_MessageBox_TextInteractionFlags, nullptr, this)));
+
+         label->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+         label->setOpenExternalLinks(true);
+         label->setWordWrap(true);
+
+#ifdef Q_OS_DARWIN
+         // apply a smaller font the information label on the mac
+         label->setFont(cs_app_fonts_hash()->value("QTipLabel"));
+#endif
+         label->setWordWrap(true);
+         d->informativeLabel = label;
+      }
+
+      d->informativeLabel->setText(text);
+   }
+
+   d->setupLayout();
+}
+
+void QMessageBox::setIcon(Icon icon)
+{
+   Q_D(QMessageBox);
+
+   setIconPixmap(QMessageBoxPrivate::standardIcon((QMessageBox::Icon)icon, this));
+   d->icon = icon;
+}
+
+void QMessageBox::setIconPixmap(const QPixmap &pixmap)
+{
+   Q_D(QMessageBox);
+
+   d->iconLabel->setPixmap(pixmap);
+   d->icon = NoIcon;
+   d->setupLayout();
+}
+
+void QMessageBox::setStandardButtons(StandardButtons buttons)
+{
+   Q_D(QMessageBox);
+   d->buttonBox->setStandardButtons(QDialogButtonBox::StandardButtons(int(buttons)));
+
+   QList<QAbstractButton *> buttonList = d->buttonBox->buttons();
+   if (! buttonList.contains(d->escapeButton)) {
+      d->escapeButton = nullptr;
+   }
+
+   if (! buttonList.contains(d->defaultButton)) {
+      d->defaultButton = nullptr;
+   }
+
+   d->autoAddOkButton = false;
+   d->updateSize();
+}
+
+void QMessageBox::setText(const QString &text)
+{
+   Q_D(QMessageBox);
+
+   d->label->setText(text);
+
+   d->label->setWordWrap(d->label->textFormat() == Qt::RichText ||
+         (d->label->textFormat() == Qt::AutoText && Qt::mightBeRichText(text)));
+
+   d->updateSize();
+}
+
+void QMessageBox::setTextFormat(Qt::TextFormat format)
+{
+   Q_D(QMessageBox);
+
+   d->label->setTextFormat(format);
+   d->label->setWordWrap(format == Qt::RichText || (format == Qt::AutoText && Qt::mightBeRichText(d->label->text())));
+
+   d->updateSize();
+}
+
+void QMessageBox::setTextInteractionFlags(Qt::TextInteractionFlags flags)
+{
+    Q_D(QMessageBox);
+    d->label->setTextInteractionFlags(flags);
+}
+
+void QMessageBox::setWindowModality(Qt::WindowModality windowModality)
+{
+   QDialog::setWindowModality(windowModality);
+
+   if (parentWidget() && windowModality == Qt::WindowModal) {
+      setParent(parentWidget(), Qt::Sheet);
+   } else {
+      setParent(parentWidget(), Qt::Dialog);
+   }
+
+   setDefaultButton(d_func()->defaultButton);
+}
+
+void QMessageBox::setWindowTitle(const QString &title)
+{
+   // Message boxes on OS X do not have a title
+
+#ifndef Q_OS_DARWIN
+   QDialog::setWindowTitle(title);
+#else
+   (void) title;
+#endif
 }
 
 void QMessageBox::showEvent(QShowEvent *e)
@@ -1119,7 +1352,7 @@ void QMessageBox::showEvent(QShowEvent *e)
       addButton(Ok);
    }
 
-   if (d->detailsButton) {
+   if (d->detailsButton != nullptr) {
       addButton(d->detailsButton, QMessageBox::ActionRole);
    }
 
@@ -1134,55 +1367,48 @@ void QMessageBox::showEvent(QShowEvent *e)
 #ifdef Q_OS_WIN
 
    if (const HMENU systemMenu = qt_getWindowsSystemMenu(this)) {
-      EnableMenuItem(systemMenu, SC_CLOSE, d->detectedEscapeButton ?
-         MF_BYCOMMAND | MF_ENABLED : MF_BYCOMMAND | MF_GRAYED);
+      EnableMenuItem(systemMenu, SC_CLOSE, d->detectedEscapeButton ? MF_BYCOMMAND | MF_ENABLED : MF_BYCOMMAND | MF_GRAYED);
    }
 #endif
 
    QDialog::showEvent(e);
 }
 
-static QMessageBox::StandardButton showNewMessageBox(QWidget *parent, QMessageBox::Icon icon, const QString &title,
-   const QString &text, QMessageBox::StandardButtons buttons, QMessageBox::StandardButton defaultButton)
+QMessageBox::StandardButton QMessageBox::standardButton(QAbstractButton *button) const
 {
-   // necessary for backwards compatibility
-   // handles (Yes, No) and (Yes|Default, No)
+   Q_D(const QMessageBox);
+   return (QMessageBox::StandardButton)d->buttonBox->standardButton(button);
+}
 
-   if (defaultButton && !(buttons & defaultButton)) {
-      return (QMessageBox::StandardButton)
-         QMessageBoxPrivate::showOldMessageBox(parent, icon, title, text, int(buttons), int(defaultButton), 0);
-   }
+QMessageBox::StandardButtons QMessageBox::standardButtons() const
+{
+   Q_D(const QMessageBox);
+   return QMessageBox::StandardButtons(int(d->buttonBox->standardButtons()));
+}
 
-   QMessageBox msgBox(icon, title, text, QMessageBox::NoButton, parent);
-   QDialogButtonBox *buttonBox = msgBox.findChild<QDialogButtonBox *>();
-   Q_ASSERT(buttonBox != nullptr);
+QString QMessageBox::text() const
+{
+   Q_D(const QMessageBox);
+   return d->label->text();
+}
 
-   uint mask = QMessageBox::FirstButton;
-   while (mask <= QMessageBox::LastButton) {
-      uint sb = buttons & mask;
-      mask <<= 1;
+Qt::TextFormat QMessageBox::textFormat() const
+{
+   Q_D(const QMessageBox);
+   return d->label->textFormat();
+}
 
-      if (!sb) {
-         continue;
-      }
+Qt::TextInteractionFlags QMessageBox::textInteractionFlags() const
+{
+    Q_D(const QMessageBox);
+    return d->label->textInteractionFlags();
+}
 
-      QPushButton *button = msgBox.addButton((QMessageBox::StandardButton)sb);
-      // Choose the first accept role as the default
-      if (msgBox.defaultButton()) {
-         continue;
-      }
-
-      if ((defaultButton == QMessageBox::NoButton && buttonBox->buttonRole(button) == QDialogButtonBox::AcceptRole)
-         || (defaultButton != QMessageBox::NoButton && sb == uint(defaultButton))) {
-         msgBox.setDefaultButton(button);
-      }
-   }
-
-   if (msgBox.exec() == -1) {
-      return QMessageBox::Cancel;
-   }
-
-   return msgBox.standardButton(msgBox.clickedButton());
+// static methods
+QMessageBox::StandardButton QMessageBox::critical(QWidget *parent, const QString &title,
+   const QString &text, StandardButtons buttons, StandardButton defaultButton)
+{
+   return showNewMessageBox(parent, Critical, title, text, buttons, defaultButton);
 }
 
 QMessageBox::StandardButton QMessageBox::information(QWidget *parent, const QString &title,
@@ -1198,46 +1424,39 @@ QMessageBox::StandardButton QMessageBox::question(QWidget *parent, const QString
 }
 
 QMessageBox::StandardButton QMessageBox::warning(QWidget *parent, const QString &title,
-   const QString &text, StandardButtons buttons,
-   StandardButton defaultButton)
+   const QString &text, StandardButtons buttons, StandardButton defaultButton)
 {
    return showNewMessageBox(parent, Warning, title, text, buttons, defaultButton);
 }
 
-QMessageBox::StandardButton QMessageBox::critical(QWidget *parent, const QString &title,
-   const QString &text, StandardButtons buttons, StandardButton defaultButton)
-{
-   return showNewMessageBox(parent, Critical, title, text, buttons, defaultButton);
-}
-
 void QMessageBox::about(QWidget *parent, const QString &title, const QString &text)
 {
-
 #ifdef Q_OS_DARWIN
    static QPointer<QMessageBox> oldMsgBox;
 
-   if (oldMsgBox && oldMsgBox->text() == text) {
+   if (oldMsgBox != nullptr && oldMsgBox->text() == text) {
       oldMsgBox->show();
       oldMsgBox->raise();
       oldMsgBox->activateWindow();
+
       return;
    }
-#endif
 
-   QMessageBox *msgBox = new QMessageBox(title, text, Information, 0, 0, 0, parent
-
-#ifdef Q_OS_DARWIN
-      , Qt::WindowTitleHint | Qt::WindowSystemMenuHint);
+   QMessageBox *msgBox = new QMessageBox(Information, title, text, NoButton, parent,
+         Qt::WindowTitleHint | Qt::WindowSystemMenuHint);
 #else
-      );
+
+   QMessageBox *msgBox = new QMessageBox(Information, title, text, NoButton, parent);
+
 #endif
 
    msgBox->setAttribute(Qt::WA_DeleteOnClose);
    QIcon icon = msgBox->windowIcon();
    QSize size = icon.actualSize(QSize(64, 64));
+
    msgBox->setIconPixmap(icon.pixmap(size));
 
-   // should perhaps be a style hint
+   // consider using a style hint
 #ifdef Q_OS_DARWIN
    oldMsgBox = msgBox;
 
@@ -1275,7 +1494,7 @@ void QMessageBox::aboutCs(QWidget *parent, const QString &title)
 
    QLabel *msg2 = new QLabel;
    msg2->setText(tr("CopperSpice is a set of C++ libraries for developing cross platform applications <br>"
-                     "on Unix/Linux, Windows, and Mac OS X\n"));
+         "on Unix/Linux, Windows, and Mac OS X\n"));
 
    font = msg2->font();
    font.setPointSize(10);
@@ -1300,7 +1519,7 @@ void QMessageBox::aboutCs(QWidget *parent, const QString &title)
 
    QGridLayout *layout = new QGridLayout;
 
-   if (csImage)  {
+   if (csImage != nullptr)  {
       layout->addWidget(csImage, 0, 0, 2, 1);
    }
 
@@ -1321,408 +1540,14 @@ void QMessageBox::aboutQt(QWidget *parent, const QString &title)
    QMessageBox::aboutCs(parent, title);
 }
 
-static QMessageBox::StandardButton newButton(int button)
-{
-   if (button == QMessageBox::NoButton || (button & NewButtonMask)) {
-      return QMessageBox::StandardButton(button & QMessageBox::ButtonMask);
-   }
-
-   return QMessageBox::NoButton;
-}
-
-static bool detectedCompat(int button0, int button1, int button2)
-{
-   if (button0 != 0 && !(button0 & NewButtonMask)) {
-      return true;
-   }
-
-   if (button1 != 0 && !(button1 & NewButtonMask)) {
-      return true;
-   }
-
-   if (button2 != 0 && !(button2 & NewButtonMask)) {
-      return true;
-   }
-
-   return false;
-}
-
-QAbstractButton *QMessageBoxPrivate::findButton(int button0, int button1, int button2, int flags)
-{
-   Q_Q(QMessageBox);
-   int button = 0;
-
-   if (button0 & flags) {
-      button = button0;
-
-   } else if (button1 & flags) {
-      button = button1;
-
-   } else if (button2 & flags) {
-      button = button2;
-   }
-
-   return q->button(newButton(button));
-}
-
-void QMessageBoxPrivate::addOldButtons(int button0, int button1, int button2)
-{
-   Q_Q(QMessageBox);
-   q->addButton(newButton(button0));
-   q->addButton(newButton(button1));
-   q->addButton(newButton(button2));
-
-   q->setDefaultButton(static_cast<QPushButton *>(findButton(button0, button1, button2, QMessageBox::Default)));
-   q->setEscapeButton(findButton(button0, button1, button2, QMessageBox::Escape));
-
-   compatMode = detectedCompat(button0, button1, button2);
-}
-
-QAbstractButton *QMessageBoxPrivate::abstractButtonForId(int id) const
-{
-   Q_Q(const QMessageBox);
-   QAbstractButton *result = customButtonList.value(id);
-
-   if (result) {
-      return result;
-   }
-
-   if (id & QMessageBox::FlagMask) {
-      // for compatibility with older versions
-      return nullptr;
-   }
-
-   return q->button(newButton(id));
-}
-
-int QMessageBoxPrivate::showOldMessageBox(QWidget *parent, QMessageBox::Icon icon,
-   const QString &title, const QString &text, int button0, int button1, int button2)
-{
-   QMessageBox messageBox(icon, title, text, QMessageBox::NoButton, parent);
-   messageBox.d_func()->addOldButtons(button0, button1, button2);
-   return messageBox.exec();
-}
-
-int QMessageBoxPrivate::showOldMessageBox(QWidget *parent, QMessageBox::Icon icon,
-   const QString &title, const QString &text, const QString &button0Text,
-   const QString &button1Text, const QString &button2Text, int defaultButtonNumber,
-   int escapeButtonNumber)
-{
-   QMessageBox messageBox(icon, title, text, QMessageBox::NoButton, parent);
-   QString myButton0Text = button0Text;
-
-   if (myButton0Text.isEmpty()) {
-      myButton0Text = QDialogButtonBox::tr("OK");
-   }
-
-   messageBox.addButton(myButton0Text, QMessageBox::ActionRole);
-   if (!button1Text.isEmpty()) {
-      messageBox.addButton(button1Text, QMessageBox::ActionRole);
-   }
-
-   if (!button2Text.isEmpty()) {
-      messageBox.addButton(button2Text, QMessageBox::ActionRole);
-   }
-
-   const QList<QAbstractButton *> &buttonList = messageBox.d_func()->customButtonList;
-   messageBox.setDefaultButton(static_cast<QPushButton *>(buttonList.value(defaultButtonNumber)));
-   messageBox.setEscapeButton(buttonList.value(escapeButtonNumber));
-
-   return messageBox.exec();
-}
-
-void QMessageBoxPrivate::retranslateStrings()
-{
-#ifndef QT_NO_TEXTEDIT
-   if (detailsButton) {
-      detailsButton->setLabel(detailsText->isHidden() ? ShowLabel : HideLabel);
-   }
-#endif
-}
-
-QMessageBox::QMessageBox(const QString &title, const QString &text, Icon icon,
-            int button0, int button1, int button2, QWidget *parent, Qt::WindowFlags flags)
-    : QDialog(*new QMessageBoxPrivate, parent, flags
-              | Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint)
-{
-    Q_D(QMessageBox);
-    d->init(title, text);
-    setIcon(icon);
-    d->addOldButtons(button0, button1, button2);
-}
-
-int QMessageBox::information(QWidget *parent, const QString &title, const QString &text,
-   int button0, int button1, int button2)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Information, title, text,
-         button0, button1, button2);
-}
-
-// obsolete
-int QMessageBox::information(QWidget *parent, const QString &title, const QString &text,
-   const QString &button0Text, const QString &button1Text,
-   const QString &button2Text, int defaultButtonNumber, int escapeButtonNumber)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Information, title, text,
-         button0Text, button1Text, button2Text, defaultButtonNumber, escapeButtonNumber);
-}
-
-// obsolete
-int QMessageBox::question(QWidget *parent, const QString &title, const QString &text,
-   int button0, int button1, int button2)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Question, title, text,
-         button0, button1, button2);
-}
-
-// obsolete
-int QMessageBox::question(QWidget *parent, const QString &title, const QString &text,
-   const QString &button0Text, const QString &button1Text,
-   const QString &button2Text, int defaultButtonNumber, int escapeButtonNumber)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Question, title, text,
-         button0Text, button1Text, button2Text, defaultButtonNumber, escapeButtonNumber);
-}
-
-// obsolete
-int QMessageBox::warning(QWidget *parent, const QString &title, const QString &text,
-   int button0, int button1, int button2)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Warning, title, text,
-         button0, button1, button2);
-}
-
-// obsolete
-int QMessageBox::warning(QWidget *parent, const QString &title, const QString &text,
-   const QString &button0Text, const QString &button1Text, const QString &button2Text,
-   int defaultButtonNumber, int escapeButtonNumber)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Warning, title, text,
-         button0Text, button1Text, button2Text, defaultButtonNumber, escapeButtonNumber);
-}
-
-// obsolete
-int QMessageBox::critical(QWidget *parent, const QString &title, const QString &text,
-   int button0, int button1, int button2)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Critical, title, text, button0, button1, button2);
-}
-
-// obsolete
-int QMessageBox::critical(QWidget *parent, const QString &title, const QString &text,
-   const QString &button0Text, const QString &button1Text,
-   const QString &button2Text, int defaultButtonNumber, int escapeButtonNumber)
-{
-   return QMessageBoxPrivate::showOldMessageBox(parent, Critical, title, text,
-         button0Text, button1Text, button2Text, defaultButtonNumber, escapeButtonNumber);
-}
-
-#ifndef QT_NO_TEXTEDIT
-
-QString QMessageBox::detailedText() const
-{
-   Q_D(const QMessageBox);
-   return d->detailsText ? d->detailsText->text() : QString();
-}
-
-void QMessageBox::setDetailedText(const QString &text)
+void QMessageBox::q_buttonClicked(QAbstractButton *button)
 {
    Q_D(QMessageBox);
-
-   if (text.isEmpty()) {
-      if (d->detailsText) {
-         d->detailsText->hide();
-         d->detailsText->deleteLater();
-      }
-      d->detailsText = nullptr;
-      removeButton(d->detailsButton);
-      if (d->detailsButton) {
-         d->detailsButton->hide();
-         d->detailsButton->deleteLater();
-      }
-      d->detailsButton = nullptr;
-
-   } else {
-
-      if (!d->detailsText) {
-         d->detailsText = new QMessageBoxDetailsText(this);
-
-         d->detailsText->hide();
-      }
-      if (!d->detailsButton) {
-         const bool autoAddOkButton = d->autoAddOkButton; // QTBUG-39334, addButton() clears the flag.
-         d->detailsButton = new DetailButton(this);
-         addButton(d->detailsButton, QMessageBox::ActionRole);
-         d->autoAddOkButton = autoAddOkButton;
-      }
-      d->detailsText->setText(text);
-   }
-   d->setupLayout();
-}
-#endif // QT_NO_TEXTEDIT
-
-QString QMessageBox::informativeText() const
-{
-   Q_D(const QMessageBox);
-   return d->informativeLabel ? d->informativeLabel->text() : QString();
+   d->q_buttonClicked(button);
 }
 
-void QMessageBox::setInformativeText(const QString &text)
+void QMessageBox::q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role)
 {
    Q_D(QMessageBox);
-
-   if (text.isEmpty()) {
-      if (d->informativeLabel) {
-         d->informativeLabel->hide();
-         d->informativeLabel->deleteLater();
-      }
-
-      d->informativeLabel = nullptr;
-
-   } else {
-      if (!d->informativeLabel) {
-         QLabel *label = new QLabel;
-         label->setObjectName("qt_msgbox_informativelabel");
-         label->setTextInteractionFlags(Qt::TextInteractionFlags(style()->styleHint(QStyle::SH_MessageBox_TextInteractionFlags, nullptr, this)));
-         label->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-         label->setOpenExternalLinks(true);
-         label->setWordWrap(true);
-#ifdef Q_OS_DARWIN
-         // apply a smaller font the information label on the mac
-         label->setFont(cs_app_fonts_hash()->value("QTipLabel"));
-#endif
-         label->setWordWrap(true);
-         d->informativeLabel = label;
-      }
-      d->informativeLabel->setText(text);
-   }
-   d->setupLayout();
+   d->q_clicked(button, role);
 }
-
-void QMessageBox::setWindowTitle(const QString &title)
-{
-   // Message boxes on the mac do not have a title
-#ifndef Q_OS_DARWIN
-   QDialog::setWindowTitle(title);
-#else
-   (void) title;
-#endif
-}
-
-void QMessageBox::setWindowModality(Qt::WindowModality windowModality)
-{
-   QDialog::setWindowModality(windowModality);
-
-   if (parentWidget() && windowModality == Qt::WindowModal) {
-      setParent(parentWidget(), Qt::Sheet);
-   } else {
-      setParent(parentWidget(), Qt::Dialog);
-   }
-   setDefaultButton(d_func()->defaultButton);
-}
-
-QPixmap QMessageBoxPrivate::standardIcon(QMessageBox::Icon icon, QMessageBox *mb)
-{
-   QStyle *style = mb ? mb->style() : QApplication::style();
-   int iconSize = style->pixelMetric(QStyle::PM_MessageBoxIconSize, nullptr, mb);
-
-   QIcon tmpIcon;
-
-   switch (icon) {
-      case QMessageBox::Information:
-         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxInformation, nullptr, mb);
-         break;
-      case QMessageBox::Warning:
-         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxWarning, nullptr, mb);
-         break;
-      case QMessageBox::Critical:
-         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxCritical, nullptr, mb);
-         break;
-      case QMessageBox::Question:
-         tmpIcon = style->standardIcon(QStyle::SP_MessageBoxQuestion, nullptr, mb);
-      default:
-         break;
-   }
-
-   if (! tmpIcon.isNull()) {
-      QWindow *window = nullptr;
-      if (mb) {
-         window = mb->windowHandle();
-
-         if (! window) {
-            if (const QWidget *nativeParent = mb->nativeParentWidget()) {
-               window = nativeParent->windowHandle();
-            }
-         }
-      }
-
-      return tmpIcon.pixmap(window, QSize(iconSize, iconSize));
-   }
-
-   return QPixmap();
-}
-
-void QMessageBoxPrivate::initHelper(QPlatformDialogHelper *obj)
-{
-   Q_Q(QMessageBox);
-
-   QPlatformMessageDialogHelper *tmp = dynamic_cast<QPlatformMessageDialogHelper *>(obj);
-
-   if (tmp != nullptr) {
-      QObject::connect(tmp, &QPlatformMessageDialogHelper::clicked, q, &QMessageBox::_q_clicked);
-
-      tmp->setOptions(options);
-   }
-}
-
-static QMessageDialogOptions::Icon helperIcon(QMessageBox::Icon icon)
-{
-   switch (icon) {
-      case QMessageBox::NoIcon:
-         return QMessageDialogOptions::NoIcon;
-
-      case QMessageBox::Information:
-         return QMessageDialogOptions::Information;
-
-      case QMessageBox::Warning:
-         return QMessageDialogOptions::Warning;
-
-      case QMessageBox::Critical:
-         return QMessageDialogOptions::Critical;
-
-      case QMessageBox::Question:
-         return QMessageDialogOptions::Question;
-   }
-
-   return QMessageDialogOptions::NoIcon;
-}
-
-static QPlatformDialogHelper::StandardButtons helperStandardButtons(QMessageBox *q)
-{
-   QPlatformDialogHelper::StandardButtons buttons(int(q->standardButtons()));
-   return buttons;
-}
-
-void QMessageBoxPrivate::helperPrepareShow(QPlatformDialogHelper *)
-{
-   Q_Q(QMessageBox);
-   options->setWindowTitle(q->windowTitle());
-   options->setText(q->text());
-   options->setInformativeText(q->informativeText());
-   options->setDetailedText(q->detailedText());
-   options->setIcon(helperIcon(q->icon()));
-   options->setStandardButtons(helperStandardButtons(q));
-}
-
-void QMessageBoxPrivate::helperDone(QDialog::DialogCode code, QPlatformDialogHelper *)
-{
-   Q_Q(QMessageBox);
-   clickedButton = q->button(QMessageBox::StandardButton(code));
-}
-
-// obsolete
-QPixmap QMessageBox::standardIcon(Icon icon)
-{
-   return QMessageBoxPrivate::standardIcon(icon, nullptr);
-}
-

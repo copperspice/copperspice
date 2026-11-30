@@ -63,14 +63,6 @@ class Q_GUI_EXPORT QMessageBox : public QDialog
    GUI_CS_PROPERTY_WRITE(informativeText, setInformativeText)
 
  public:
-   enum Icon {
-      NoIcon      = 0,
-      Information = 1,
-      Warning     = 2,
-      Critical    = 3,
-      Question    = 4
-   };
-
    enum ButtonRole {
       // keep QDialogButtonBox::ButtonRole, QMessageBox::ButtonRole, QPlatformDialogHelper ALL in sync
       InvalidRole = -1,
@@ -85,6 +77,14 @@ class Q_GUI_EXPORT QMessageBox : public QDialog
       ApplyRole,
 
       NRoles
+   };
+
+   enum Icon {
+      NoIcon      = 0,
+      Information = 1,
+      Warning     = 2,
+      Critical    = 3,
+      Question    = 4
    };
 
    enum StandardButton {
@@ -114,17 +114,16 @@ class Q_GUI_EXPORT QMessageBox : public QDialog
 
       YesAll             = YesToAll,          // obsolete
       NoAll              = NoToAll,           // obsolete
-
       Default            = 0x00000100,        // obsolete
       Escape             = 0x00000200,        // obsolete
       FlagMask           = 0x00000300,        // obsolete
       ButtonMask         = ~FlagMask          // obsolete
    };
-   typedef StandardButton Button;             // obsolete
 
    using StandardButtons = QFlags<StandardButton>;
 
    explicit QMessageBox(QWidget *parent = nullptr);
+
    QMessageBox(Icon icon, const QString &title, const QString &text, StandardButtons buttons = NoButton,
       QWidget *parent = nullptr, Qt::WindowFlags flags = Qt::Dialog | Qt::MSWindowsFixedSizeDialogHint);
 
@@ -136,151 +135,125 @@ class Q_GUI_EXPORT QMessageBox : public QDialog
    void addButton(QAbstractButton *button, ButtonRole role);
    QPushButton *addButton(const QString &text, ButtonRole role);
    QPushButton *addButton(StandardButton button);
-   void removeButton(QAbstractButton *button);
+
+   QAbstractButton *button(StandardButton button) const;
+   QList<QAbstractButton *> buttons() const;
+
+   QString buttonText(StandardButton buttonId) const;
+   ButtonRole buttonRole(QAbstractButton *button) const;
+
+   QCheckBox *checkBox() const;
+   QAbstractButton *clickedButton() const;
+
+   QPushButton *defaultButton() const;
+
+#ifndef QT_NO_TEXTEDIT
+   QString detailedText() const;
+#endif
+
+   QAbstractButton *escapeButton() const;
+
+   Icon icon() const;
+   QPixmap iconPixmap() const;
+   QString informativeText() const;
 
    using QDialog::open;
    void open(QObject *receiver, const QString &member);
 
-   QList<QAbstractButton *> buttons() const;
-   ButtonRole buttonRole(QAbstractButton *button) const;
+   void removeButton(QAbstractButton *button);
+
+   StandardButton standardButton(QAbstractButton *button) const;
 
    void setStandardButtons(StandardButtons buttons);
    StandardButtons standardButtons() const;
-   StandardButton standardButton(QAbstractButton *button) const;
-   QAbstractButton *button(StandardButton which) const;
 
-   QPushButton *defaultButton() const;
+   void setButtonText(StandardButton buttonId, const QString &text);
+
+   void setCheckBox(QCheckBox *cb);
+
    void setDefaultButton(QPushButton *button);
    void setDefaultButton(StandardButton button);
 
-   QAbstractButton *escapeButton() const;
+#ifndef QT_NO_TEXTEDIT
+   void setDetailedText(const QString &text);
+#endif
+
    void setEscapeButton(QAbstractButton *button);
    void setEscapeButton(StandardButton button);
 
-   QAbstractButton *clickedButton() const;
+   void setIcon(QMessageBox::Icon icon);
+   void setIconPixmap(const QPixmap &pixmap);
+   void setInformativeText(const QString &text);
+
+   void setText(const QString &text);
+   void setTextFormat(Qt::TextFormat format);
+   void setTextInteractionFlags(Qt::TextInteractionFlags flags);
 
    QString text() const;
-   void setText(const QString &text);
-
-   Icon icon() const;
-   void setIcon(QMessageBox::Icon icon);
-
-   QPixmap iconPixmap() const;
-   void setIconPixmap(const QPixmap &pixmap);
-
    Qt::TextFormat textFormat() const;
-   void setTextFormat(Qt::TextFormat format);
-
-   void setTextInteractionFlags(Qt::TextInteractionFlags flags);
    Qt::TextInteractionFlags textInteractionFlags() const;
 
-   void setCheckBox(QCheckBox *cb);
-   QCheckBox *checkBox() const;
-
-   static StandardButton information(QWidget *parent, const QString &title,
-      const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
-
-   static StandardButton question(QWidget *parent, const QString &title,
-      const QString &text, StandardButtons buttons = StandardButtons(Yes | No),
-      StandardButton defaultButton = NoButton);
-
-   static StandardButton warning(QWidget *parent, const QString &title,
-      const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
-
-   static StandardButton critical(QWidget *parent, const QString &title,
-      const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
+   void setWindowTitle(const QString &title);
+   void setWindowModality(Qt::WindowModality windowModality);
 
    static void about(QWidget *parent, const QString &title, const QString &text);
    static void aboutCs(QWidget *parent, const QString &title = QString());
    static void aboutQt(QWidget *parent, const QString &title = QString());
 
+   static StandardButton critical(QWidget *parent, const QString &title,
+         const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
 
-   // some of the following are obsolete since they use button and StandardButton
-   // emerald - consider removing
+   static StandardButton information(QWidget *parent, const QString &title,
+         const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
 
-   QMessageBox(const QString &title, const QString &text, Icon icon,
-      int button0, int button1, int button2, QWidget *parent = nullptr,
-      Qt::WindowFlags flags = Qt::Dialog | Qt::MSWindowsFixedSizeDialogHint);
+   static StandardButton question(QWidget *parent, const QString &title,
+         const QString &text, StandardButtons buttons = StandardButtons(Yes | No),
+         StandardButton defaultButton = NoButton);
 
-   static int information(QWidget *parent, const QString &title, const QString &text,
-      int button0, int button1 = 0, int button2 = 0);
-
-   static int information(QWidget *parent, const QString &title, const QString &text, const QString &button0Text,
-      const QString &button1Text = QString(), const QString &button2Text = QString(),
-      int defaultButtonNumber = 0, int escapeButtonNumber = -1);
-
-   static StandardButton information(QWidget *parent, const QString &title, const QString &text,
-      StandardButton button0, StandardButton button1 = NoButton) {
-      return information(parent, title, text, StandardButtons(button0), button1);
-   }
-
-   static int question(QWidget *parent, const QString &title, const QString &text,
-      int button0, int button1 = 0, int button2 = 0);
-
-   static int question(QWidget *parent, const QString &title, const QString &text, const QString &button0Text,
-      const QString &button1Text = QString(), const QString &button2Text = QString(),
-      int defaultButtonNumber = 0, int escapeButtonNumber = -1);
-
-   static int question(QWidget *parent, const QString &title, const QString &text,
-      StandardButton button0, StandardButton button1) {
-      return question(parent, title, text, StandardButtons(button0), button1);
-   }
-
-   static int warning(QWidget *parent, const QString &title, const QString &text, int button0, int button1,
-      int button2 = 0);
-
-   static int warning(QWidget *parent, const QString &title, const QString &text, const QString &button0Text,
-      const QString &button1Text = QString(), const QString &button2Text = QString(),
-      int defaultButtonNumber = 0, int escapeButtonNumber = -1);
-
-   static int warning(QWidget *parent, const QString &title, const QString &text, StandardButton button0, StandardButton button1) {
-      return warning(parent, title, text, StandardButtons(button0), button1);
-   }
-
-   static int critical(QWidget *parent, const QString &title, const QString &text, int button0, int button1, int button2 = 0);
+   static StandardButton warning(QWidget *parent, const QString &title,
+         const QString &text, StandardButtons buttons = Ok, StandardButton defaultButton = NoButton);
 
    static int critical(QWidget *parent, const QString &title, const QString &text,
-      const QString &button0Text, const QString &button1Text = QString(), const QString &button2Text = QString(),
-      int defaultButtonNumber = 0, int escapeButtonNumber = -1);
-
-   static int critical(QWidget *parent, const QString &title, const QString &text, StandardButton button0, StandardButton button1) {
-      return critical(parent, title, text, StandardButtons(button0), button1);
+         StandardButton button0, StandardButton button1) {
+      return critical(parent, title, text, StandardButtons(button0 | button1), button1);
    }
 
-   QString buttonText(int button) const;
-   void setButtonText(int button, const QString &text);
+   static StandardButton information(QWidget *parent, const QString &title, const QString &text,
+         StandardButton button0, StandardButton button1 = NoButton) {
+      return information(parent, title, text, StandardButtons(button0 | button1), button1);
+   }
 
-   QString informativeText() const;
-   void setInformativeText(const QString &text);
+   static int question(QWidget *parent, const QString &title, const QString &text,
+         StandardButton button0, StandardButton button1) {
+      return question(parent, title, text, StandardButtons(button0 | button1), button1);
+   }
 
-#ifndef QT_NO_TEXTEDIT
-   QString detailedText() const;
-   void setDetailedText(const QString &text);
-#endif
+   static int warning(QWidget *parent, const QString &title, const QString &text,
+         StandardButton button0, StandardButton button1) {
+      return warning(parent, title, text, StandardButtons(button0 | button1), button1);
+   }
 
-   void setWindowTitle(const QString &title);
-   void setWindowModality(Qt::WindowModality windowModality);
-
-   static QPixmap standardIcon(Icon icon);
    GUI_CS_SIGNAL_1(Public, void buttonClicked(QAbstractButton *button))
    GUI_CS_SIGNAL_2(buttonClicked, button)
 
  protected:
+   void changeEvent(QEvent *event) override;
+   void closeEvent(QCloseEvent *event) override;
+
    bool event(QEvent *event) override;
+   void keyPressEvent(QKeyEvent *event) override;
    void resizeEvent(QResizeEvent *event) override;
    void showEvent(QShowEvent *event) override;
-   void closeEvent(QCloseEvent *event) override;
-   void keyPressEvent(QKeyEvent *event) override;
-   void changeEvent(QEvent *event) override;
 
  private:
    Q_DECLARE_PRIVATE(QMessageBox)
 
-   GUI_CS_SLOT_1(Private, void _q_clicked(QPlatformDialogHelper::StandardButton button, QPlatformDialogHelper::ButtonRole role))
-   GUI_CS_SLOT_2(_q_clicked)
+   GUI_CS_SLOT_1(Private, void q_buttonClicked(QAbstractButton *button))
+   GUI_CS_SLOT_2(q_buttonClicked)
 
-   GUI_CS_SLOT_1(Private, void _q_buttonClicked(QAbstractButton *button))
-   GUI_CS_SLOT_2(_q_buttonClicked)
+   GUI_CS_SLOT_1(Private, void q_clicked(QPlatformDialogHelper::StandardButton button,
+         QPlatformDialogHelper::ButtonRole role))
+   GUI_CS_SLOT_2(q_clicked)
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(QMessageBox::StandardButtons)
