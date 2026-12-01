@@ -21,7 +21,7 @@
 
 #include <catch2/catch.hpp>
 
-TEST_CASE("qformat formatDebug-a", "[qformat]")
+TEST_CASE("qformat formatDebug_a", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -34,7 +34,7 @@ TEST_CASE("qformat formatDebug-a", "[qformat]")
    csInstallMsgHandler(nullptr);
 }
 
-TEST_CASE("qformat formatDebug-b", "[qformat]")
+TEST_CASE("qformat formatDebug_b", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -47,7 +47,7 @@ TEST_CASE("qformat formatDebug-b", "[qformat]")
    csInstallMsgHandler(nullptr);
 }
 
-TEST_CASE("qformat formatDebug-c", "[qformat]")
+TEST_CASE("qformat formatDebug_c", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -69,7 +69,7 @@ TEST_CASE("qformat formatDebug-c", "[qformat]")
    csInstallMsgHandler(nullptr);
 }
 
-TEST_CASE("qformat formatDebug-d", "[qformat]")
+TEST_CASE("qformat formatDebug_d", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -124,7 +124,7 @@ TEST_CASE("qformat formatToQString", "[qformat]")
 }
 
 // string types
-TEST_CASE("qformat formatter-qbytearray", "[qformat]")
+TEST_CASE("qformat formatter_qbytearray", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -140,7 +140,7 @@ TEST_CASE("qformat formatter-qbytearray", "[qformat]")
    csInstallMsgHandler(nullptr);
 }
 
-TEST_CASE("qformat formatter-qstring", "[qformat]")
+TEST_CASE("qformat formatter_qstring", "[qformat]")
 {
    static QString output;
    output.clear();
@@ -157,7 +157,7 @@ TEST_CASE("qformat formatter-qstring", "[qformat]")
 }
 
 // containers
-TEST_CASE("qformat formatter-qlist", "[qformat]")
+TEST_CASE("qformat formatter_qlist", "[qformat]")
 {
    // A
    QList list_A{1, 52, 18, 6};
@@ -198,7 +198,7 @@ TEST_CASE("qformat formatter-qlist", "[qformat]")
    REQUIRE(outputC3 == "Show QList values with padding:    [80.69, 9.256, 23.4257, 14]");
 }
 
-TEST_CASE("qformat formatter-qpair", "[qformat]")
+TEST_CASE("qformat formatter_qpair", "[qformat]")
 {
    // A
    QPair<int, int> pair_A(23, 37);
@@ -239,7 +239,7 @@ TEST_CASE("qformat formatter-qpair", "[qformat]")
    REQUIRE(outputC3 == "Show QPair values with padding:     [3.1415, [18, 5, 106, 82]]");
 }
 
-TEST_CASE("qformat formatter-qvector", "[qformat]")
+TEST_CASE("qformat formatter_qvector", "[qformat]")
 {
    // A
    QVector vector_A{1, 52, 18, 6};
@@ -281,7 +281,7 @@ TEST_CASE("qformat formatter-qvector", "[qformat]")
 }
 
 // tools
-TEST_CASE("qformat formatter-qline", "[qformat]")
+TEST_CASE("qformat formatter_qline", "[qformat]")
 {
    QLine line(18, 5, 106, 82);
 
@@ -295,7 +295,7 @@ TEST_CASE("qformat formatter-qline", "[qformat]")
    REQUIRE(outputC == "Show QLine values with padding:     [18, 5, 106, 82]");
 }
 
-TEST_CASE("qformat formatter-qlinef", "[qformat]")
+TEST_CASE("qformat formatter_qlinef", "[qformat]")
 {
    QLineF line(39.02, 3.90, 90.52, 22.50);
 
@@ -309,7 +309,7 @@ TEST_CASE("qformat formatter-qlinef", "[qformat]")
    REQUIRE(outputC == "Show QLineF values with padding:      [39.02, 3.9, 90.52, 22.5]");
 }
 
-TEST_CASE("qformat formatter-qmargins", "[qformat]")
+TEST_CASE("qformat formatter_qmargins", "[qformat]")
 {
    QMargins data(25, 14, 200, 50);
 
@@ -323,7 +323,7 @@ TEST_CASE("qformat formatter-qmargins", "[qformat]")
    REQUIRE(outputC == "Show QMargins values with stars: ********[25, 14, 200, 50]");
 }
 
-TEST_CASE("qformat formatter-qmarginsf", "[qformat]")
+TEST_CASE("qformat formatter_qmarginsf", "[qformat]")
 {
    QMarginsF data(29.73, 14, 203.61, 40.35);
 
@@ -337,7 +337,7 @@ TEST_CASE("qformat formatter-qmarginsf", "[qformat]")
    REQUIRE(outputC == "Show QMarginsF values with stars: ****[29.73, 14, 203.61, 40.35]");
 }
 
-TEST_CASE("qformat formatter-qrect", "[qformat]")
+TEST_CASE("qformat formatter_qrect", "[qformat]")
 {
    QRect rect(5, 10, 100, 150);
 
@@ -351,7 +351,7 @@ TEST_CASE("qformat formatter-qrect", "[qformat]")
    REQUIRE(outputC == "Show QRect values with stars: ********[5, 10, 100, 150]");
 }
 
-TEST_CASE("qformat formatter-qrectf", "[qformat]")
+TEST_CASE("qformat formatter_qrectf", "[qformat]")
 {
    QRectF rect(5.3, 10.91, 100.59, 150.01);
 
@@ -365,7 +365,7 @@ TEST_CASE("qformat formatter-qrectf", "[qformat]")
    REQUIRE(outputC == "Show QRectF values with stars: **[5.3, 10.91, 100.59, 150.01]");
 }
 
-TEST_CASE("qformat formatter-qpoint", "[qformat]")
+TEST_CASE("qformat formatter_qpoint", "[qformat]")
 {
    QPoint pt(58, 32);
 
@@ -379,7 +379,7 @@ TEST_CASE("qformat formatter-qpoint", "[qformat]")
    REQUIRE(outputC == "Show QPoint values with padding:        [58, 32]");
 }
 
-TEST_CASE("qformat formatter-qpointf", "[qformat]")
+TEST_CASE("qformat formatter_qpointf", "[qformat]")
 {
    QPointF pt(58.99, 32.26);
 
@@ -393,7 +393,7 @@ TEST_CASE("qformat formatter-qpointf", "[qformat]")
    REQUIRE(outputC == "Show QPointF values with padding:       [58.99, 32.26]");
 }
 
-TEST_CASE("qformat formatter-qsize", "[qformat]")
+TEST_CASE("qformat formatter_qsize", "[qformat]")
 {
    QSize size(23, 71);
 
@@ -407,7 +407,7 @@ TEST_CASE("qformat formatter-qsize", "[qformat]")
    REQUIRE(outputC == "Show QSize values with padding:        [23, 71]");
 }
 
-TEST_CASE("qformat formatter-qsizef", "[qformat]")
+TEST_CASE("qformat formatter_qsizef", "[qformat]")
 {
    QSizeF size(52.18, 44.83);
 

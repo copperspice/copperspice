@@ -197,7 +197,7 @@ TEST_CASE("QImageWriter property", "[qimagewriter]")
    REQUIRE(writer.device() == &buffer);
 }
 
-TEST_CASE("QImageWriter supported-types", "[qimagewriter]")
+TEST_CASE("QImageWriter supported_types", "[qimagewriter]")
 {
    const QStringList formats = QImageWriter::supportedImageFormats();
 
@@ -222,7 +222,7 @@ TEST_CASE("QImageWriter supported-types", "[qimagewriter]")
    REQUIRE(formats == sorted);
 }
 
-TEST_CASE("QImageWriter write-bmp", "[qimagewriter]")
+TEST_CASE("QImageWriter write_bmp", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -258,7 +258,7 @@ TEST_CASE("QImageWriter write-bmp", "[qimagewriter]")
    REQUIRE(sameImage(image, reader.read()) == true);
 }
 
-TEST_CASE("QImageWriter write-buffer", "[qimagewriter]")
+TEST_CASE("QImageWriter write_buffer", "[qimagewriter]")
 {
    const QImage image = createTestImage();
 
@@ -292,7 +292,7 @@ TEST_CASE("QImageWriter write-buffer", "[qimagewriter]")
    REQUIRE(sameImage(image, reader.read()) == true);
 }
 
-TEST_CASE("QImageWriter write-jpeg", "[qimagewriter]")
+TEST_CASE("QImageWriter write_jpeg", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -355,7 +355,7 @@ TEST_CASE("QImageWriter write-jpeg", "[qimagewriter]")
    REQUIRE(result_L.size() == image.size());
 }
 
-TEST_CASE("QImageWriter write-png", "[qimagewriter]")
+TEST_CASE("QImageWriter write_png", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -391,7 +391,7 @@ TEST_CASE("QImageWriter write-png", "[qimagewriter]")
    REQUIRE(reader.size() == image.size());
 }
 
-TEST_CASE("QImageWriter write-png-chunks", "[qimagewriter]")
+TEST_CASE("QImageWriter write_png_chunks", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -424,7 +424,7 @@ TEST_CASE("QImageWriter write-png-chunks", "[qimagewriter]")
    }
 }
 
-TEST_CASE("QImageWriter write-ppm", "[qimagewriter]")
+TEST_CASE("QImageWriter write_ppm", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -460,7 +460,7 @@ TEST_CASE("QImageWriter write-ppm", "[qimagewriter]")
    REQUIRE(sameImage(image, reader.read()) == true);
 }
 
-TEST_CASE("QImageWriter write-tiff", "[qimagewriter]")
+TEST_CASE("QImageWriter write_tiff", "[qimagewriter]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);

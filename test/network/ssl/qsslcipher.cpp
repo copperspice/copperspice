@@ -132,7 +132,7 @@ TEST_CASE("QSslCipher name", "[qsslcipher]")
 #endif
 }
 
-TEST_CASE("QSslCipher supported-ciphers", "[qsslcipher]")
+TEST_CASE("QSslCipher supported_ciphers", "[qsslcipher]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {

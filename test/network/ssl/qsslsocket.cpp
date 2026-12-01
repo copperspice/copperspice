@@ -61,7 +61,7 @@ TEST_CASE("QSslSocket assign", "[qsslsocket]")
 #endif
 }
 
-TEST_CASE("QSslSocket certificate-a", "[qsslsocket]")
+TEST_CASE("QSslSocket certificate_a", "[qsslsocket]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -89,7 +89,7 @@ TEST_CASE("QSslSocket certificate-a", "[qsslsocket]")
 #endif
 }
 
-TEST_CASE("QSslSocket certificate-b", "[qsslsocket]")
+TEST_CASE("QSslSocket certificate_b", "[qsslsocket]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -135,7 +135,7 @@ TEST_CASE("QSslSocket compression", "[qsslsocket]")
 #endif
 }
 
-TEST_CASE("QSslSocket configure", "[qsslsocket]")
+TEST_CASE("QSslSocket configure_simple", "[qsslsocket]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -207,7 +207,7 @@ TEST_CASE("QSslSocket copy", "[qsslsocket]")
 #endif
 }
 
-TEST_CASE("QSslSocket peer-verification", "[qsslsocket]")
+TEST_CASE("QSslSocket peer_verification", "[qsslsocket]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -252,7 +252,7 @@ TEST_CASE("QSslSocket protocol", "[qsslsocket]")
 #endif
 }
 
-TEST_CASE("QSslSocket setSslConfiguration-2", "[qsslsocket]")
+TEST_CASE("QSslSocket setSslConfiguration_2", "[qsslsocket]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {

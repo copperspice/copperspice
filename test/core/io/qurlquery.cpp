@@ -169,7 +169,7 @@ TEST_CASE("QUrlQuery empty", "[qurlquery]")
    REQUIRE(data.query() == QString("a=1"));
 }
 
-TEST_CASE("QUrlQuery escape-chars", "[qurlquery]")
+TEST_CASE("QUrlQuery escape_chars", "[qurlquery]")
 {
    QUrlQuery qry;
 

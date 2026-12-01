@@ -140,7 +140,7 @@ TEST_CASE("QSslKey equality", "[qsslkey]")
 #endif
 }
 
-TEST_CASE("QSslKey invalid-data", "[qsslkey]")
+TEST_CASE("QSslKey invalid_data", "[qsslkey]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -184,7 +184,7 @@ TEST_CASE("QSslKey swap", "[qsslkey]")
 #endif
 }
 
-TEST_CASE("QSslKey valid-RSA", "[qsslkey]")
+TEST_CASE("QSslKey valid_RSA", "[qsslkey]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {

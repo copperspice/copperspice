@@ -282,7 +282,7 @@ TEST_CASE("PNG invalid", "[qimage]")
    }
 }
 
-TEST_CASE("PNG write-buffer", "[qimage]")
+TEST_CASE("PNG write_buffer", "[qimage]")
 {
    const QImage image = createTestImage();
 
@@ -456,7 +456,7 @@ TEST_CASE("TIFF missing", "[qimage]")
    REQUIRE(decoded.isNull() == true);
 }
 
-TEST_CASE("TIFF read-write-A", "[qimage]")
+TEST_CASE("TIFF read_write_A", "[qimage]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -509,7 +509,7 @@ TEST_CASE("TIFF read-write-A", "[qimage]")
    REQUIRE(decoded_B.isNull() == false);
 }
 
-TEST_CASE("TIFF read-write-B", "[qimage]")
+TEST_CASE("TIFF read_write_B", "[qimage]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -592,7 +592,7 @@ TEST_CASE("TIFF signatures", "[qimage]")
    REQUIRE(validSignature == true);
 }
 
-TEST_CASE("TIFF truncated-file", "[qimage]")
+TEST_CASE("TIFF truncated_file", "[qimage]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);

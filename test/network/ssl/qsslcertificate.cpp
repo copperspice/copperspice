@@ -62,7 +62,7 @@ TEST_CASE("QSslCertificate assignment", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate certificate-empty", "[qsslcertificate]")
+TEST_CASE("QSslCertificate certificate_empty", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -99,7 +99,7 @@ TEST_CASE("QSslCertificate constructor", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate fromData-fromDevice", "[qsslcertificate]")
+TEST_CASE("QSslCertificate from_data_buffer", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -126,7 +126,7 @@ TEST_CASE("QSslCertificate fromData-fromDevice", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate pem-invalidData", "[qsslcertificate]")
+TEST_CASE("QSslCertificate pem_invalid_data", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -145,7 +145,7 @@ TEST_CASE("QSslCertificate pem-invalidData", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate pem-validData", "[qsslcertificate]")
+TEST_CASE("QSslCertificate pem_valid_data", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -170,7 +170,7 @@ TEST_CASE("QSslCertificate pem-validData", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate subject-information", "[qsslcertificate]")
+TEST_CASE("QSslCertificate subject_information", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -219,7 +219,7 @@ TEST_CASE("QSslCertificate swap", "[qsslcertificate]")
 #endif
 }
 
-TEST_CASE("QSslCertificate validity-dates", "[qsslcertificate]")
+TEST_CASE("QSslCertificate validity_date", "[qsslcertificate]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {

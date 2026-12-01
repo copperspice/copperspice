@@ -66,7 +66,7 @@ TEST_CASE("QSslConfiguration assign", "[qsslconfiguration]")
 #endif
 }
 
-TEST_CASE("QSslConfiguration certificate-test", "[qsslconfiguration]")
+TEST_CASE("QSslConfiguration certificate_test", "[qsslconfiguration]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {
@@ -141,7 +141,7 @@ TEST_CASE("QSslConfiguration copy", "[qsslconfiguration]")
 #endif
 }
 
-TEST_CASE("QSslConfiguration next-protocol", "[qsslconfiguration]")
+TEST_CASE("QSslConfiguration next_protocol", "[qsslconfiguration]")
 {
 #ifdef QT_SSL
    if (! QSslSocket::supportsSsl()) {

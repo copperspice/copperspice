@@ -259,7 +259,7 @@ TEST_CASE("QImageReader property", "[qimagereader]")
    REQUIRE(reader.device() == &buffer);
 }
 
-TEST_CASE("QImageReader read-bmp", "[qimagereader]")
+TEST_CASE("QImageReader read_bmp", "[qimagereader]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -279,7 +279,7 @@ TEST_CASE("QImageReader read-bmp", "[qimagereader]")
    REQUIRE(samePixels(image, bmpReader.read()) == true);
 }
 
-TEST_CASE("QImageReader read-jpeg", "[qimagereader]")
+TEST_CASE("QImageReader read_jpeg", "[qimagereader]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -313,7 +313,7 @@ TEST_CASE("QImageReader read-jpeg", "[qimagereader]")
    REQUIRE(qAbs(qBlue(expected)  - qBlue(actual)) <= 16);
 }
 
-TEST_CASE("QImageReader read-png", "[qimagereader]")
+TEST_CASE("QImageReader read_png", "[qimagereader]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -360,7 +360,7 @@ TEST_CASE("QImageReader read-png", "[qimagereader]")
    REQUIRE(reader.text("Author").isEmpty() == true);
 }
 
-TEST_CASE("QImageReader read-ppm", "[qimagereader]")
+TEST_CASE("QImageReader read_ppm", "[qimagereader]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -380,7 +380,7 @@ TEST_CASE("QImageReader read-ppm", "[qimagereader]")
    REQUIRE(samePixels(image, ppmReader.read()) == true);
 }
 
-TEST_CASE("QImageReader read-tiff", "[qimagereader]")
+TEST_CASE("QImageReader read_tiff", "[qimagereader]")
 {
    QTemporaryDir tmpDir;
    REQUIRE(tmpDir.isValid() == true);
@@ -406,7 +406,7 @@ TEST_CASE("QImageReader read-tiff", "[qimagereader]")
    REQUIRE(samePixels(image, result) == true);
 }
 
-TEST_CASE("QImageReader supported-types", "[qimagereader]")
+TEST_CASE("QImageReader supported_types", "[qimagereader]")
 {
    const QStringList formats = QImageReader::supportedImageFormats();
 
